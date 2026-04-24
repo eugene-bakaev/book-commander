@@ -1,0 +1,12 @@
+services:
+  postgres_test:
+    image: postgres:16-alpine
+    container_name: bc_postgres_test
+    environment:
+      POSTGRES_USER: bc
+      POSTGRES_PASSWORD: bc
+      POSTGRES_DB: book_commander_test
+    ports:
+      - "5433:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
