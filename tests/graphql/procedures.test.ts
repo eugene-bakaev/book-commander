@@ -24,7 +24,7 @@ describe("procedures query", () => {
     await provisionDefaultWorkspace(user.id);
     const body = await querySchema("{ procedures { id name price } }", user.id);
     expect(body.errors).toBeUndefined();
-    expect((body.data as any).procedures).toEqual([]);
+    expect((body.data as Record<string, unknown>)["procedures"]).toEqual([]);
   });
 
   it("returns only procedures scoped to the user's workspace", async () => {
@@ -40,7 +40,7 @@ describe("procedures query", () => {
 
     const body = await querySchema("{ procedures { name price } }", user.id);
     expect(body.errors).toBeUndefined();
-    const procs = (body.data as any).procedures as Array<{ name: string; price: number | null }>;
+    const procs = (body.data as Record<string, unknown>)["procedures"] as Array<{ name: string; price: number | null }>;
     expect(procs).toHaveLength(2);
     expect(procs.map((p) => p.name)).toContain("Mine");
     expect(procs.map((p) => p.name)).toContain("Also Mine");
