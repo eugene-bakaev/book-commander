@@ -50,5 +50,7 @@ next-env.d.ts
 /test-results
 /coverage
 .worktrees/
+.pnpm-store/
+client_secret_*.json
 
 /src/generated/prisma
