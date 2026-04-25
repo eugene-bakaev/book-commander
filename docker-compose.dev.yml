@@ -11,6 +11,33 @@ services:
       - "5432:5432"
     volumes:
       - bc_pgdata_dev:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bc -d book_commander_dev"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  app:
+    image: node:22-alpine
+    working_dir: /app
+    command: sh -c "corepack enable && pnpm install && pnpm prisma migrate deploy && pnpm dev"
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/app
+      - app_node_modules:/app/node_modules
+      - app_next_cache:/app/.next
+    env_file:
+      - .env.local
+    environment:
+      DATABASE_URL: postgresql://bc:bc@postgres:5432/book_commander_dev
+      DIRECT_URL: postgresql://bc:bc@postgres:5432/book_commander_dev
+      WATCHPACK_POLLING: "true"
+    depends_on:
+      postgres:
+        condition: service_healthy
 
 volumes:
   bc_pgdata_dev:
+  app_node_modules:
+  app_next_cache:
