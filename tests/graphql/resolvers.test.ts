@@ -27,7 +27,7 @@ describe("GraphQL resolvers", () => {
 
     const { body } = await querySchema("{ me { id email name image } }", user.id);
     expect(body.errors).toBeUndefined();
-    expect((body.data as any).me).toMatchObject({
+    expect((body.data as Record<string, unknown>).me).toMatchObject({
       id: user.id,
       email: "me@example.com",
       name: "Me Example",
@@ -43,7 +43,7 @@ describe("GraphQL resolvers", () => {
 
     const { body } = await querySchema("{ currentWorkspace { id name } }", user.id);
     expect(body.errors).toBeUndefined();
-    expect((body.data as any).currentWorkspace).toMatchObject({
+    expect((body.data as Record<string, unknown>).currentWorkspace).toMatchObject({
       id: workspaceId,
       name: "Workspace's workspace",
     });
