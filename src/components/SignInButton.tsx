@@ -1,16 +1,17 @@
-"use client";
-
-import { signIn } from "next-auth/react";
+import { signIn } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 
 export function SignInButton() {
   return (
-    <Button
-      onClick={() => signIn("google", { callbackUrl: "/calendar" })}
-      className="w-full"
-      size="lg"
+    <form
+      action={async () => {
+        "use server";
+        await signIn("google", { redirectTo: "/calendar" });
+      }}
     >
-      Continue with Google
-    </Button>
+      <Button type="submit" className="w-full" size="lg">
+        Continue with Google
+      </Button>
+    </form>
   );
 }
