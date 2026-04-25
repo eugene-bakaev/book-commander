@@ -8,6 +8,7 @@ beforeAll(() => {
 
 beforeEach(async () => {
   await prisma.$transaction([
+    prisma.procedure.deleteMany(),
     prisma.session.deleteMany(),
     prisma.account.deleteMany(),
     prisma.workspaceMembership.deleteMany(),
