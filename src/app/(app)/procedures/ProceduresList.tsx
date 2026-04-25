@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ProcedureDialog } from "@/components/ProcedureDialog";
 import { DeleteProcedureButton } from "@/components/DeleteProcedureButton";
@@ -34,10 +34,10 @@ export function ProceduresList({
     setDialogOpen(true);
   }
 
-  function handleOpenChange(open: boolean) {
+  const handleOpenChange = useCallback((open: boolean) => {
     setDialogOpen(open);
     if (!open) setEditing(null);
-  }
+  }, []);
 
   return (
     <>
@@ -88,6 +88,7 @@ export function ProceduresList({
       )}
 
       <ProcedureDialog
+        key={editing?.id ?? "new"}
         open={dialogOpen}
         onOpenChange={handleOpenChange}
         procedure={editing}

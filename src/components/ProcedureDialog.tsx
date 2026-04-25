@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef } from "react";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogFooter,
   DialogHeader,
@@ -54,7 +55,7 @@ export function ProcedureDialog({
         <DialogHeader>
           <DialogTitle>{isEdit ? "Edit procedure" : "Add procedure"}</DialogTitle>
         </DialogHeader>
-        <form ref={formRef} action={formAction} className="space-y-4">
+        <form ref={formRef} action={formAction} noValidate className="space-y-4">
           {isEdit && <input type="hidden" name="id" value={procedure.id} />}
           <div className="space-y-1.5">
             <Label htmlFor="proc-name">Name</Label>
@@ -83,13 +84,9 @@ export function ProcedureDialog({
             <p className="text-sm text-destructive">{state.error}</p>
           )}
           <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-            >
+            <DialogClose render={<Button variant="outline" />}>
               Cancel
-            </Button>
+            </DialogClose>
             <Button type="submit" disabled={isPending}>
               {isPending ? "Saving…" : "Save"}
             </Button>
