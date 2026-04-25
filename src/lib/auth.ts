@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { provisionDefaultWorkspace } from "@/lib/workspace";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
+  trustHost: true,
   adapter: PrismaAdapter(prisma),
   session: { strategy: "database" },
   providers: [
