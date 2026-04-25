@@ -1,0 +1,20 @@
+import { defineConfig } from "@playwright/test";
+
+export default defineConfig({
+  testDir: "./e2e",
+  timeout: 30_000,
+  fullyParallel: false,
+  use: {
+    baseURL: "http://localhost:3000",
+    headless: true,
+    viewport: { width: 390, height: 844 },
+  },
+  webServer: {
+    command: "pnpm dotenv -e .env.test -- next dev --port 3000",
+    port: 3000,
+    reuseExistingServer: false,
+    timeout: 120_000,
+    env: { NODE_ENV: "test" },
+  },
+  reporter: "list",
+});

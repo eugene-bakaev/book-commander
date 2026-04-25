@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: bc_postgres_dev
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: bc
+      POSTGRES_PASSWORD: bc
+      POSTGRES_DB: book_commander_dev
+    ports:
+      - "5432:5432"
+    volumes:
+      - bc_pgdata_dev:/var/lib/postgresql/data
+
+volumes:
+  bc_pgdata_dev:
