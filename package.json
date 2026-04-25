@@ -11,6 +11,9 @@
     "prisma:generate": "dotenv -e .env.local -- prisma generate",
     "prisma:migrate": "dotenv -e .env.local -- prisma migrate dev",
     "prisma:deploy": "dotenv -e .env.local -- prisma migrate deploy",
+    "test": "docker compose -f docker-compose.test.yml up -d && dotenv -e .env.test -- vitest run",
+    "test:watch": "docker compose -f docker-compose.test.yml up -d && dotenv -e .env.test -- vitest",
+    "test:ci": "dotenv -e .env.test -- vitest run",
     "postinstall": "prisma generate"
   },
   "dependencies": {
@@ -30,6 +33,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitest/ui": "^4.1.5",
     "dotenv": "^17.4.2",
     "dotenv-cli": "^11.0.0",
     "eslint": "^9",
@@ -37,6 +41,8 @@
     "prisma": "^6.19.3",
     "shadcn": "^4.4.0",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "tsx": "^4.21.0",
+    "typescript": "^5",
+    "vitest": "^4.1.5"
   }
 }
