@@ -1,18 +1,7 @@
 import type { GraphQLContext } from "@/graphql/context";
+import { NotFoundError, ValidationError } from "@/lib/errors";
 
-export class ValidationError extends Error {
-  override name = "ValidationError";
-  constructor(message: string) {
-    super(message);
-  }
-}
-
-export class NotFoundError extends Error {
-  override name = "NotFoundError";
-  constructor(message: string) {
-    super(message);
-  }
-}
+export { NotFoundError, ValidationError } from "@/lib/errors";
 
 function validateName(name: string): string {
   const trimmed = name.trim();

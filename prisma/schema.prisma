@@ -31,6 +31,7 @@ model Workspace {
   memberships WorkspaceMembership[]
   defaultFor  User[]                @relation("DefaultWorkspace")
   procedures  Procedure[]
+  customers   Customer[]
 }
 
 model Procedure {
@@ -43,6 +44,20 @@ model Procedure {
   workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
 
   @@index([workspaceId])
+}
+
+model Customer {
+  id          String    @id @default(cuid())
+  workspaceId String
+  name        String
+  phone       String?
+  notes       String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId])
+  @@index([workspaceId, name])
 }
 
 enum WorkspaceRole {
