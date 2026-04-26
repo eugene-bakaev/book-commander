@@ -1,18 +1,16 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import type { BookingStatus } from "@prisma/client";
-import { auth } from "@/lib/auth";
-import { buildContext } from "@/graphql/context";
-import { NotFoundError, ValidationError } from "@/lib/errors";
+import {
+  getActionContext,
+  mapKnownErrorToResult,
+  parseRequiredDate,
+  parseRequiredInt,
+  parseRequiredString,
+} from "@/lib/server-actions";
+import { ValidationError } from "@/lib/errors";
 import { createBooking, deleteBooking, updateBooking } from "@/lib/bookings";
-
-async function getCtx() {
-  const session = await auth();
-  if (!session) redirect("/sign-in");
-  return buildContext(session);
-}
 
 export type ConflictSummary = {
   id: string;
@@ -23,13 +21,6 @@ export type ConflictSummary = {
 export type ActionResult =
   | { ok: true; conflicts: ConflictSummary[] }
   | { ok: false; error: string };
-
-function toErrorResult(err: unknown): ActionResult {
-  if (err instanceof ValidationError || err instanceof NotFoundError) {
-    return { ok: false, error: err.message };
-  }
-  throw err;
-}
 
 function parseStatus(raw: FormDataEntryValue | null): BookingStatus | undefined {
   const value = raw == null ? "" : String(raw);
@@ -45,28 +36,6 @@ function parseStatus(raw: FormDataEntryValue | null): BookingStatus | undefined 
   throw new ValidationError("Invalid status");
 }
 
-function parseRequiredDate(raw: FormDataEntryValue | null, field: string): Date {
-  const value = raw == null ? "" : String(raw);
-  if (!value) throw new ValidationError(`${field} is required`);
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) throw new ValidationError(`${field} is invalid`);
-  return d;
-}
-
-function parseRequiredInt(raw: FormDataEntryValue | null, field: string): number {
-  const value = raw == null ? "" : String(raw);
-  if (!value) throw new ValidationError(`${field} is required`);
-  const n = Number(value);
-  if (!Number.isFinite(n)) throw new ValidationError(`${field} is invalid`);
-  return Math.trunc(n);
-}
-
-function parseRequiredString(raw: FormDataEntryValue | null, field: string): string {
-  const value = raw == null ? "" : String(raw);
-  if (!value) throw new ValidationError(`${field} is required`);
-  return value;
-}
-
 export async function createBookingAction(
   _prev: ActionResult | null,
   formData: FormData,
@@ -79,7 +48,7 @@ export async function createBookingAction(
     const notes = String(formData.get("notes") ?? "");
     const status = parseStatus(formData.get("status"));
 
-    const { conflicts } = await createBooking(await getCtx(), {
+    const { conflicts } = await createBooking(await getActionContext(), {
       customerId,
       procedureId,
       startsAt,
@@ -97,7 +66,7 @@ export async function createBookingAction(
       })),
     };
   } catch (e) {
-    return toErrorResult(e);
+    return mapKnownErrorToResult(e);
   }
 }
 
@@ -114,7 +83,7 @@ export async function updateBookingAction(
     const notes = String(formData.get("notes") ?? "");
     const status = parseStatus(formData.get("status"));
 
-    const { conflicts } = await updateBooking(await getCtx(), id, {
+    const { conflicts } = await updateBooking(await getActionContext(), id, {
       customerId,
       procedureId,
       startsAt,
@@ -132,12 +101,12 @@ export async function updateBookingAction(
       })),
     };
   } catch (e) {
-    return toErrorResult(e);
+    return mapKnownErrorToResult(e);
   }
 }
 
 export async function deleteBookingAction(formData: FormData): Promise<void> {
   const id = String(formData.get("id") ?? "");
-  await deleteBooking(await getCtx(), id);
+  await deleteBooking(await getActionContext(), id);
   revalidatePath("/calendar");
 }
