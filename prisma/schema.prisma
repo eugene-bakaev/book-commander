@@ -32,6 +32,7 @@ model Workspace {
   defaultFor  User[]                @relation("DefaultWorkspace")
   procedures  Procedure[]
   customers   Customer[]
+  bookings    Booking[]
 }
 
 model Procedure {
@@ -42,6 +43,7 @@ model Procedure {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  bookings    Booking[]
 
   @@index([workspaceId])
 }
@@ -55,6 +57,7 @@ model Customer {
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
   workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  bookings    Booking[]
 
   @@index([workspaceId])
   @@index([workspaceId, name])
@@ -62,6 +65,13 @@ model Customer {
 
 enum WorkspaceRole {
   OWNER
+}
+
+enum BookingStatus {
+  SCHEDULED
+  COMPLETED
+  CANCELLED
+  NO_SHOW
 }
 
 model WorkspaceMembership {
@@ -74,6 +84,27 @@ model WorkspaceMembership {
   workspace   Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
 
   @@unique([userId, workspaceId])
+}
+
+model Booking {
+  id              String        @id @default(cuid())
+  workspaceId     String
+  customerId      String
+  procedureId     String
+  startsAt        DateTime
+  durationMinutes Int
+  status          BookingStatus @default(SCHEDULED)
+  notes           String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  customer  Customer  @relation(fields: [customerId],  references: [id], onDelete: Restrict)
+  procedure Procedure @relation(fields: [procedureId], references: [id], onDelete: Restrict)
+
+  @@index([workspaceId, startsAt])
+  @@index([customerId])
+  @@index([procedureId])
 }
 
 // Auth.js adapter tables
