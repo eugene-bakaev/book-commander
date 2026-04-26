@@ -1,0 +1,63 @@
+import { builder } from "../builder";
+import { listBookings, type BookingWithRelations } from "@/lib/bookings";
+
+const BookingStatusEnum = builder.enumType("BookingStatus", {
+  values: ["SCHEDULED", "COMPLETED", "CANCELLED", "NO_SHOW"] as const,
+});
+
+const BookingCustomerSummaryRef = builder.objectRef<{ id: string; name: string }>(
+  "BookingCustomerSummary",
+);
+BookingCustomerSummaryRef.implement({
+  fields: (t) => ({
+    id: t.exposeID("id"),
+    name: t.exposeString("name"),
+  }),
+});
+
+const BookingProcedureSummaryRef = builder.objectRef<{ id: string; name: string }>(
+  "BookingProcedureSummary",
+);
+BookingProcedureSummaryRef.implement({
+  fields: (t) => ({
+    id: t.exposeID("id"),
+    name: t.exposeString("name"),
+  }),
+});
+
+const BookingRef = builder.objectRef<BookingWithRelations>("Booking");
+
+BookingRef.implement({
+  fields: (t) => ({
+    id: t.exposeID("id"),
+    startsAt: t.field({
+      type: "DateTime",
+      resolve: (b) => b.startsAt,
+    }),
+    durationMinutes: t.exposeInt("durationMinutes"),
+    status: t.field({
+      type: BookingStatusEnum,
+      resolve: (b) => b.status,
+    }),
+    notes: t.exposeString("notes", { nullable: true }),
+    customer: t.field({
+      type: BookingCustomerSummaryRef,
+      resolve: (b) => b.customer,
+    }),
+    procedure: t.field({
+      type: BookingProcedureSummaryRef,
+      resolve: (b) => b.procedure,
+    }),
+  }),
+});
+
+builder.queryField("bookings", (t) =>
+  t.field({
+    type: [BookingRef],
+    args: {
+      from: t.arg({ type: "DateTime", required: true }),
+      to: t.arg({ type: "DateTime", required: true }),
+    },
+    resolve: (_p, args, ctx) => listBookings(ctx, { from: args.from, to: args.to }),
+  }),
+);
