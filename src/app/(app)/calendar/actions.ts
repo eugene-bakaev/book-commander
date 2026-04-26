@@ -5,13 +5,8 @@ import { redirect } from "next/navigation";
 import type { BookingStatus } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { buildContext } from "@/graphql/context";
-import {
-  createBooking,
-  deleteBooking,
-  NotFoundError,
-  updateBooking,
-  ValidationError,
-} from "@/lib/bookings";
+import { NotFoundError, ValidationError } from "@/lib/errors";
+import { createBooking, deleteBooking, updateBooking } from "@/lib/bookings";
 
 async function getCtx() {
   const session = await auth();

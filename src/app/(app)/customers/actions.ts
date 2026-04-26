@@ -4,13 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { buildContext } from "@/graphql/context";
-import {
-  createCustomer,
-  deleteCustomer,
-  NotFoundError,
-  updateCustomer,
-  ValidationError,
-} from "@/lib/customers";
+import { NotFoundError, ValidationError } from "@/lib/errors";
+import { createCustomer, deleteCustomer, updateCustomer } from "@/lib/customers";
 
 async function getCtx() {
   const session = await auth();

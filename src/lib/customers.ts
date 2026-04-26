@@ -2,8 +2,6 @@ import { Prisma } from "@prisma/client";
 import type { GraphQLContext } from "@/graphql/context";
 import { NotFoundError, ValidationError } from "@/lib/errors";
 
-export { NotFoundError, ValidationError };
-
 function validateName(name: string): string {
   const trimmed = name.trim();
   if (!trimmed) throw new ValidationError("Name is required");

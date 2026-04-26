@@ -1,14 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { prisma } from "@/lib/prisma";
 import { provisionDefaultWorkspace } from "@/lib/workspace";
+import { NotFoundError, ValidationError } from "@/lib/errors";
 import {
   createBooking,
   deleteBooking,
   detectConflicts,
   listBookings,
-  NotFoundError,
   updateBooking,
-  ValidationError,
 } from "@/lib/bookings";
 import type { GraphQLContext } from "@/graphql/context";
 

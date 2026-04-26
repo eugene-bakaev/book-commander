@@ -2,8 +2,6 @@ import type { Booking, BookingStatus, Prisma } from "@prisma/client";
 import type { GraphQLContext } from "@/graphql/context";
 import { NotFoundError, ValidationError } from "@/lib/errors";
 
-export { NotFoundError, ValidationError };
-
 const ACTIVE_STATUSES: BookingStatus[] = ["SCHEDULED", "COMPLETED"];
 
 function validateDuration(value: number): number {
