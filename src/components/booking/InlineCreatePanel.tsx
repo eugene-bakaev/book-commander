@@ -1,0 +1,92 @@
+"use client";
+
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import type { ActionResult } from "@/app/(app)/customers/actions";
+
+type Props = {
+  label: string;
+  placeholder: string;
+  saveLabel: string;
+  testIdPrefix: string;
+  action: (prev: ActionResult | null, formData: FormData) => Promise<ActionResult>;
+  onSaved: () => void;
+  onCancel: () => void;
+};
+
+export function InlineCreatePanel({
+  label,
+  placeholder,
+  saveLabel,
+  testIdPrefix,
+  action,
+  onSaved,
+  onCancel,
+}: Props) {
+  const [name, setName] = useState("");
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleSave() {
+    setError(null);
+    if (!name.trim()) {
+      setError("Name is required");
+      return;
+    }
+    setPending(true);
+    try {
+      const fd = new FormData();
+      fd.set("name", name);
+      const result = await action(null, fd);
+      if (!result.ok) {
+        setError(result.error);
+        return;
+      }
+      setName("");
+      onSaved();
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <div className="rounded-md border bg-muted/30 p-2">
+      <Label htmlFor={`${testIdPrefix}-name`} className="text-xs">
+        {label}
+      </Label>
+      <Input
+        id={`${testIdPrefix}-name`}
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        placeholder={placeholder}
+        data-testid={`${testIdPrefix}-name`}
+      />
+      {error && <p className="mt-1 text-xs text-destructive">{error}</p>}
+      <div className="mt-2 flex gap-2">
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          onClick={() => {
+            setName("");
+            setError(null);
+            onCancel();
+          }}
+        >
+          Cancel
+        </Button>
+        <Button
+          type="button"
+          size="sm"
+          onClick={handleSave}
+          disabled={pending}
+          data-testid={`${testIdPrefix}-save`}
+        >
+          {pending ? "Saving…" : saveLabel}
+        </Button>
+      </div>
+    </div>
+  );
+}

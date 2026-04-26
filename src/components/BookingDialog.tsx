@@ -22,9 +22,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { DeleteBookingButton } from "@/components/DeleteBookingButton";
+import { ConflictBanner } from "@/components/booking/ConflictBanner";
+import { InlineCreatePanel } from "@/components/booking/InlineCreatePanel";
 import type {
   ActionResult,
-  ConflictSummary,
   deleteBookingAction,
 } from "@/app/(app)/calendar/actions";
 import type { ActionResult as CustomerActionResult } from "@/app/(app)/customers/actions";
@@ -91,20 +92,8 @@ export function BookingDialog({
   const formRef = useRef<HTMLFormElement>(null);
   const [confirmedConflictsTimestamp, setConfirmedConflictsTimestamp] =
     useState(0);
-
-  // Inline "+ New customer"
   const [showNewCustomer, setShowNewCustomer] = useState(false);
-  const [newCustomerName, setNewCustomerName] = useState("");
-  const [newCustomerPending, setNewCustomerPending] = useState(false);
-  const [newCustomerError, setNewCustomerError] = useState<string | null>(null);
-
-  // Inline "+ New procedure"
   const [showNewProcedure, setShowNewProcedure] = useState(false);
-  const [newProcedureName, setNewProcedureName] = useState("");
-  const [newProcedurePending, setNewProcedurePending] = useState(false);
-  const [newProcedureError, setNewProcedureError] = useState<string | null>(
-    null,
-  );
 
   const startsAtValue = useMemo(() => {
     if (booking) return toDatetimeLocalValue(booking.startsAt);
@@ -129,62 +118,11 @@ export function BookingDialog({
     }
   }, [state, confirmedConflictsTimestamp, onOpenChange]);
 
-  async function submitNewCustomer() {
-    setNewCustomerError(null);
-    if (!newCustomerName.trim()) {
-      setNewCustomerError("Name is required");
-      return;
-    }
-    setNewCustomerPending(true);
-    try {
-      const fd = new FormData();
-      fd.set("name", newCustomerName);
-      const result = await createCustomerAction(null, fd);
-      if (!result.ok) {
-        setNewCustomerError(result.error);
-        return;
-      }
-      setShowNewCustomer(false);
-      setNewCustomerName("");
-      router.refresh();
-    } finally {
-      setNewCustomerPending(false);
-    }
-  }
-
-  async function submitNewProcedure() {
-    setNewProcedureError(null);
-    if (!newProcedureName.trim()) {
-      setNewProcedureError("Name is required");
-      return;
-    }
-    setNewProcedurePending(true);
-    try {
-      const fd = new FormData();
-      fd.set("name", newProcedureName);
-      const result = await createProcedureAction(null, fd);
-      if (!result.ok) {
-        setNewProcedureError(result.error);
-        return;
-      }
-      setShowNewProcedure(false);
-      setNewProcedureName("");
-      router.refresh();
-    } finally {
-      setNewProcedurePending(false);
-    }
-  }
-
   const handleOpenChange = useCallback(
     (next: boolean) => {
       if (!next) {
-        // Reset transient inline-create state when dialog closes.
         setShowNewCustomer(false);
-        setNewCustomerName("");
-        setNewCustomerError(null);
         setShowNewProcedure(false);
-        setNewProcedureName("");
-        setNewProcedureError(null);
         setConfirmedConflictsTimestamp(0);
         formRef.current?.reset();
       }
@@ -193,51 +131,18 @@ export function BookingDialog({
     [onOpenChange],
   );
 
-  function renderConflictBanner(conflicts: ConflictSummary[]) {
-    return (
-      <div
-        data-testid="booking-conflict-banner"
-        className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"
-      >
-        <p className="font-medium">&#9888; Booking saved with a time conflict</p>
-        <ul className="mt-1 space-y-0.5 text-xs">
-          {conflicts.map((c) => {
-            const start = new Date(c.startsAt);
-            const startLabel = start.toLocaleTimeString([], {
-              hour: "2-digit",
-              minute: "2-digit",
-            });
-            return (
-              <li key={c.id}>
-                Overlaps with booking at {startLabel} ({c.durationMinutes} min)
-              </li>
-            );
-          })}
-        </ul>
-        <p className="mt-1 text-xs">
-          You can edit or delete it from the timeline if you change your mind.
-        </p>
-        <div className="mt-2">
-          <Button
-            type="button"
-            size="sm"
-            data-testid="booking-conflict-confirm"
-            onClick={() => setConfirmedConflictsTimestamp(Date.now())}
-          >
-            OK, keep booking
-          </Button>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{isEdit ? "Edit booking" : "Add booking"}</DialogTitle>
         </DialogHeader>
-        {showConflictBanner && state.ok && renderConflictBanner(state.conflicts)}
+        {showConflictBanner && state.ok && (
+          <ConflictBanner
+            conflicts={state.conflicts}
+            onConfirm={() => setConfirmedConflictsTimestamp(Date.now())}
+          />
+        )}
         <form ref={formRef} action={formAction} noValidate className="space-y-4">
           {isEdit && <input type="hidden" name="id" value={booking.id} />}
 
@@ -274,46 +179,18 @@ export function BookingDialog({
                 </Button>
               </div>
             ) : (
-              <div className="rounded-md border bg-muted/30 p-2">
-                <Label htmlFor="new-customer-name" className="text-xs">
-                  New customer name
-                </Label>
-                <Input
-                  id="new-customer-name"
-                  value={newCustomerName}
-                  onChange={(e) => setNewCustomerName(e.target.value)}
-                  placeholder="e.g. Walk-in"
-                  data-testid="booking-new-customer-name"
-                />
-                {newCustomerError && (
-                  <p className="mt-1 text-xs text-destructive">
-                    {newCustomerError}
-                  </p>
-                )}
-                <div className="mt-2 flex gap-2">
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => {
-                      setShowNewCustomer(false);
-                      setNewCustomerName("");
-                      setNewCustomerError(null);
-                    }}
-                  >
-                    Cancel
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    onClick={submitNewCustomer}
-                    disabled={newCustomerPending}
-                    data-testid="booking-new-customer-save"
-                  >
-                    {newCustomerPending ? "Saving…" : "Save customer"}
-                  </Button>
-                </div>
-              </div>
+              <InlineCreatePanel
+                label="New customer name"
+                placeholder="e.g. Walk-in"
+                saveLabel="Save customer"
+                testIdPrefix="booking-new-customer"
+                action={createCustomerAction}
+                onSaved={() => {
+                  setShowNewCustomer(false);
+                  router.refresh();
+                }}
+                onCancel={() => setShowNewCustomer(false)}
+              />
             )}
           </div>
 
@@ -350,46 +227,18 @@ export function BookingDialog({
                 </Button>
               </div>
             ) : (
-              <div className="rounded-md border bg-muted/30 p-2">
-                <Label htmlFor="new-procedure-name" className="text-xs">
-                  New procedure name
-                </Label>
-                <Input
-                  id="new-procedure-name"
-                  value={newProcedureName}
-                  onChange={(e) => setNewProcedureName(e.target.value)}
-                  placeholder="e.g. Quick polish"
-                  data-testid="booking-new-procedure-name"
-                />
-                {newProcedureError && (
-                  <p className="mt-1 text-xs text-destructive">
-                    {newProcedureError}
-                  </p>
-                )}
-                <div className="mt-2 flex gap-2">
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => {
-                      setShowNewProcedure(false);
-                      setNewProcedureName("");
-                      setNewProcedureError(null);
-                    }}
-                  >
-                    Cancel
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    onClick={submitNewProcedure}
-                    disabled={newProcedurePending}
-                    data-testid="booking-new-procedure-save"
-                  >
-                    {newProcedurePending ? "Saving…" : "Save procedure"}
-                  </Button>
-                </div>
-              </div>
+              <InlineCreatePanel
+                label="New procedure name"
+                placeholder="e.g. Quick polish"
+                saveLabel="Save procedure"
+                testIdPrefix="booking-new-procedure"
+                action={createProcedureAction}
+                onSaved={() => {
+                  setShowNewProcedure(false);
+                  router.refresh();
+                }}
+                onCancel={() => setShowNewProcedure(false)}
+              />
             )}
           </div>
 
