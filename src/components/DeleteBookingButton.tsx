@@ -1,5 +1,6 @@
 "use client";
 
+import { useTransition } from "react";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -18,9 +19,21 @@ type Props = {
   id: string;
   customerName: string;
   deleteAction: typeof deleteBookingAction;
+  onDeleted?: () => void;
 };
 
-export function DeleteBookingButton({ id, customerName, deleteAction }: Props) {
+export function DeleteBookingButton({ id, customerName, deleteAction, onDeleted }: Props) {
+  const [isPending, startTransition] = useTransition();
+
+  function handleDelete() {
+    const fd = new FormData();
+    fd.set("id", id);
+    startTransition(async () => {
+      await deleteAction(fd);
+      onDeleted?.();
+    });
+  }
+
   return (
     <AlertDialog>
       <AlertDialogTrigger
@@ -40,12 +53,13 @@ export function DeleteBookingButton({ id, customerName, deleteAction }: Props) {
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <form action={deleteAction}>
-            <input type="hidden" name="id" value={id} />
-            <AlertDialogAction type="submit" variant="destructive">
-              Delete
-            </AlertDialogAction>
-          </form>
+          <AlertDialogAction
+            onClick={handleDelete}
+            disabled={isPending}
+            variant="destructive"
+          >
+            {isPending ? "Deleting…" : "Delete"}
+          </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

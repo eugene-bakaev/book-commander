@@ -463,6 +463,7 @@ export function BookingDialog({
                 id={booking.id}
                 customerName={booking.customer.name}
                 deleteAction={deleteAction}
+                onDeleted={() => onOpenChange(false)}
               />
             )}
             <DialogClose render={<Button variant="outline" type="button" />}>
