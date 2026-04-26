@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import type { GraphQLContext } from "@/graphql/context";
 import { NotFoundError, ValidationError } from "@/lib/errors";
 
@@ -75,9 +76,19 @@ export async function updateCustomer(
 }
 
 export async function deleteCustomer(ctx: GraphQLContext, id: string): Promise<true> {
-  const result = await ctx.prisma.customer.deleteMany({
+  const existing = await ctx.prisma.customer.findFirst({
     where: { id, workspaceId: ctx.workspaceId },
+    select: { id: true },
   });
-  if (result.count === 0) throw new NotFoundError("Customer not found");
-  return true;
+  if (!existing) throw new NotFoundError("Customer not found");
+
+  try {
+    await ctx.prisma.customer.delete({ where: { id } });
+    return true;
+  } catch (err) {
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2003") {
+      throw new ValidationError("Customer has bookings; cancel or delete them first");
+    }
+    throw err;
+  }
 }

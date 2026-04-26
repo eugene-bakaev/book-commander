@@ -139,4 +139,28 @@ describe("deleteProcedure", () => {
     const foreign = await prisma.procedure.create({ data: { workspaceId: other.workspaceId, name: "X" } });
     await expect(deleteProcedure(ctx, foreign.id)).rejects.toBeInstanceOf(NotFoundError);
   });
+
+  it("throws ValidationError when the procedure has bookings", async () => {
+    const ctx = await makeCtx();
+    const p = await prisma.procedure.create({
+      data: { workspaceId: ctx.workspaceId, name: "Has Bookings" },
+    });
+    const cust = await prisma.customer.create({
+      data: { workspaceId: ctx.workspaceId, name: "Anna" },
+    });
+    await prisma.booking.create({
+      data: {
+        workspaceId: ctx.workspaceId,
+        customerId: cust.id,
+        procedureId: p.id,
+        startsAt: new Date("2026-04-27T10:00:00Z"),
+        durationMinutes: 60,
+      },
+    });
+
+    await expect(deleteProcedure(ctx, p.id)).rejects.toBeInstanceOf(ValidationError);
+    await expect(deleteProcedure(ctx, p.id)).rejects.toThrow(
+      /has bookings; cancel or delete them first/i,
+    );
+  });
 });

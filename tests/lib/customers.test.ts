@@ -204,4 +204,28 @@ describe("deleteCustomer", () => {
     });
     await expect(deleteCustomer(ctx, foreign.id)).rejects.toBeInstanceOf(NotFoundError);
   });
+
+  it("throws ValidationError when the customer has bookings", async () => {
+    const ctx = await makeCtx();
+    const c = await prisma.customer.create({
+      data: { workspaceId: ctx.workspaceId, name: "Has Bookings" },
+    });
+    const proc = await prisma.procedure.create({
+      data: { workspaceId: ctx.workspaceId, name: "Mani" },
+    });
+    await prisma.booking.create({
+      data: {
+        workspaceId: ctx.workspaceId,
+        customerId: c.id,
+        procedureId: proc.id,
+        startsAt: new Date("2026-04-27T10:00:00Z"),
+        durationMinutes: 60,
+      },
+    });
+
+    await expect(deleteCustomer(ctx, c.id)).rejects.toBeInstanceOf(ValidationError);
+    await expect(deleteCustomer(ctx, c.id)).rejects.toThrow(
+      /has bookings; cancel or delete them first/i,
+    );
+  });
 });

@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import type { GraphQLContext } from "@/graphql/context";
 import { NotFoundError, ValidationError } from "@/lib/errors";
 
@@ -54,9 +55,19 @@ export async function updateProcedure(
 }
 
 export async function deleteProcedure(ctx: GraphQLContext, id: string): Promise<true> {
-  const result = await ctx.prisma.procedure.deleteMany({
+  const existing = await ctx.prisma.procedure.findFirst({
     where: { id, workspaceId: ctx.workspaceId },
+    select: { id: true },
   });
-  if (result.count === 0) throw new NotFoundError("Procedure not found");
-  return true;
+  if (!existing) throw new NotFoundError("Procedure not found");
+
+  try {
+    await ctx.prisma.procedure.delete({ where: { id } });
+    return true;
+  } catch (err) {
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2003") {
+      throw new ValidationError("Procedure has bookings; cancel or delete them first");
+    }
+    throw err;
+  }
 }
