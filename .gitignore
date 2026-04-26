@@ -51,6 +51,7 @@ next-env.d.ts
 /coverage
 .worktrees/
 .pnpm-store/
+.superpowers/
 client_secret_*.json
 
 /src/generated/prisma
