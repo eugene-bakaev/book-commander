@@ -34,6 +34,7 @@ type Props = {
   createAction: (prev: ActionResult | null, formData: FormData) => Promise<ActionResult>;
   updateAction: (prev: ActionResult | null, formData: FormData) => Promise<ActionResult>;
   deleteAction: typeof deleteBookingAction;
+  initialCustomerId: string | null;
 };
 
 function todayDateStr(): string {
@@ -73,11 +74,15 @@ export function CalendarClient({
   createAction,
   updateAction,
   deleteAction,
+  initialCustomerId,
 }: Props) {
   const router = useRouter();
-  const [dialogOpen, setDialogOpen] = useState(false);
+  const [dialogOpen, setDialogOpen] = useState(() => !!initialCustomerId);
   const [editing, setEditing] = useState<BookingRow | null>(null);
   const [prefillStartsAt, setPrefillStartsAt] = useState<string | null>(null);
+  const [prefillCustomerId, setPrefillCustomerId] = useState<string | null>(
+    () => initialCustomerId,
+  );
 
   // First mount: set `tz` cookie and push today's date to the URL.
   useEffect(() => {
@@ -126,6 +131,7 @@ export function CalendarClient({
     if (!open) {
       setEditing(null);
       setPrefillStartsAt(null);
+      setPrefillCustomerId(null);
     }
   }, []);
 
@@ -189,6 +195,7 @@ export function CalendarClient({
         onOpenChange={handleOpenChange}
         booking={editing}
         prefillStartsAt={prefillStartsAt}
+        prefillCustomerId={prefillCustomerId}
         customers={customers}
         procedures={procedures}
         createAction={createAction}

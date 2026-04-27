@@ -69,6 +69,9 @@ export default async function CalendarPage({
   const dateRaw = params.date;
   const date = typeof dateRaw === "string" ? dateRaw : null;
 
+  const customerRaw = params.customer;
+  const initialCustomerId = typeof customerRaw === "string" ? customerRaw : null;
+
   // First visit: no `?date=` param yet. Render the client wrapper with empty
   // data; the client effect picks "today" in browser TZ and pushes the URL.
   if (!date) {
@@ -83,6 +86,7 @@ export default async function CalendarPage({
           createAction={createBookingAction}
           updateAction={updateBookingAction}
           deleteAction={deleteBookingAction}
+          initialCustomerId={initialCustomerId}
         />
       </section>
     );
@@ -106,6 +110,7 @@ export default async function CalendarPage({
         createAction={createBookingAction}
         updateAction={updateBookingAction}
         deleteAction={deleteBookingAction}
+        initialCustomerId={initialCustomerId}
       />
     </section>
   );

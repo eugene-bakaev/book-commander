@@ -37,6 +37,7 @@ type Props = {
   onOpenChange: (open: boolean) => void;
   booking: BookingRow | null;
   prefillStartsAt: string | null;
+  prefillCustomerId: string | null;
   customers: { id: string; name: string }[];
   procedures: { id: string; name: string }[];
   createAction: (
@@ -77,6 +78,7 @@ export function BookingDialog({
   onOpenChange,
   booking,
   prefillStartsAt,
+  prefillCustomerId,
   customers,
   procedures,
   createAction,
@@ -155,7 +157,7 @@ export function BookingDialog({
                   id="bk-customer"
                   name="customerId"
                   required
-                  defaultValue={booking?.customer.id ?? ""}
+                  defaultValue={booking?.customer.id ?? prefillCustomerId ?? ""}
                   data-testid="booking-customer-select"
                   className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs"
                 >
