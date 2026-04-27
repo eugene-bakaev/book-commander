@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { CustomerDialog } from "@/components/CustomerDialog";
@@ -68,14 +69,18 @@ export function CustomersList({
               className="flex min-h-12 items-center justify-between px-4 py-2"
               data-testid="customer-row"
             >
-              <div className="flex flex-1 items-center gap-4">
+              <Link
+                href={`/customers/${c.id}`}
+                className="flex flex-1 items-center gap-4 hover:underline"
+                data-testid="customer-row-link"
+              >
                 <span className="font-medium" data-testid="customer-name">
                   {c.name}
                 </span>
                 <span className="text-sm text-muted-foreground" data-testid="customer-phone">
                   {c.phone ?? "—"}
                 </span>
-              </div>
+              </Link>
               <div className="flex shrink-0 items-center gap-1">
                 <Button
                   variant="ghost"
