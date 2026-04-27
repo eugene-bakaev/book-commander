@@ -1,5 +1,13 @@
 import { builder } from "../builder";
-import { type CustomerStats, getCustomerStats, listCustomers } from "@/lib/customers";
+import {
+  type CustomerStats,
+  getCustomer,
+  getCustomerStats,
+  listCustomerPastBookings,
+  listCustomerUpcomingBookings,
+  listCustomers,
+} from "@/lib/customers";
+import { BookingRef } from "./Booking";
 
 const CustomerRef = builder.objectRef<{
   id: string;
@@ -40,6 +48,22 @@ CustomerRef.implement({
       type: CustomerStatsRef,
       resolve: (c, _a, ctx) => getCustomerStats(ctx, c.id),
     }),
+    upcomingBookings: t.field({
+      type: [BookingRef],
+      resolve: (c, _a, ctx) => listCustomerUpcomingBookings(ctx, c.id),
+    }),
+    pastBookings: t.field({
+      type: [BookingRef],
+      args: {
+        skip: t.arg.int({ required: false, defaultValue: 0 }),
+        take: t.arg.int({ required: false, defaultValue: 20 }),
+      },
+      resolve: (c, args, ctx) =>
+        listCustomerPastBookings(ctx, c.id, {
+          skip: args.skip ?? 0,
+          take: args.take ?? 20,
+        }),
+    }),
   }),
 });
 
@@ -47,5 +71,16 @@ builder.queryField("customers", (t) =>
   t.field({
     type: [CustomerRef],
     resolve: (_p, _a, ctx) => listCustomers(ctx),
+  }),
+);
+
+builder.queryField("customer", (t) =>
+  t.field({
+    type: CustomerRef,
+    nullable: true,
+    args: {
+      id: t.arg.id({ required: true }),
+    },
+    resolve: (_p, args, ctx) => getCustomer(ctx, String(args.id)),
   }),
 );

@@ -32,7 +32,7 @@ BookingProcedureSummaryRef.implement({
   }),
 });
 
-const BookingRef = builder.objectRef<BookingWithRelations>("Booking");
+export const BookingRef = builder.objectRef<BookingWithRelations>("Booking");
 
 BookingRef.implement({
   fields: (t) => ({
