@@ -44,3 +44,18 @@ export async function deleteCustomerAction(formData: FormData): Promise<void> {
   await deleteCustomer(await getActionContext(), id);
   revalidatePath("/customers");
 }
+
+export async function deleteCustomerWithResultAction(
+  _prev: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  try {
+    const id = String(formData.get("id") ?? "");
+    await deleteCustomer(await getActionContext(), id);
+    revalidatePath("/customers");
+    revalidatePath(`/customers/${id}`);
+    return { ok: true };
+  } catch (e) {
+    return mapKnownErrorToResult(e);
+  }
+}
