@@ -182,3 +182,43 @@ export async function getCustomerStats(
     totalSpent,
   };
 }
+
+export async function listCustomerUpcomingBookings(
+  ctx: GraphQLContext,
+  customerId: string,
+) {
+  return ctx.prisma.booking.findMany({
+    where: {
+      customerId,
+      workspaceId: ctx.workspaceId,
+      status: "SCHEDULED",
+      startsAt: { gte: new Date() },
+    },
+    orderBy: { startsAt: "asc" },
+    include: {
+      customer: { select: { id: true, name: true } },
+      procedure: { select: { id: true, name: true, price: true } },
+    },
+  });
+}
+
+export async function listCustomerPastBookings(
+  ctx: GraphQLContext,
+  customerId: string,
+  args: { skip: number; take: number },
+) {
+  return ctx.prisma.booking.findMany({
+    where: {
+      customerId,
+      workspaceId: ctx.workspaceId,
+      startsAt: { lt: new Date() },
+    },
+    orderBy: { startsAt: "desc" },
+    skip: args.skip,
+    take: args.take,
+    include: {
+      customer: { select: { id: true, name: true } },
+      procedure: { select: { id: true, name: true, price: true } },
+    },
+  });
+}

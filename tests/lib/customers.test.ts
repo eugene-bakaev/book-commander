@@ -8,6 +8,8 @@ import {
   getCustomer,
   getCustomerStats,
   listCustomers,
+  listCustomerUpcomingBookings,
+  listCustomerPastBookings,
   updateCustomer,
 } from "@/lib/customers";
 import type { GraphQLContext } from "@/graphql/context";
@@ -422,5 +424,137 @@ describe("getCustomerStats", () => {
 
     const stats = await getCustomerStats(ctx, c.id);
     expect(stats.totalSpent).toBe(75.5);
+  });
+});
+
+describe("listCustomerUpcomingBookings", () => {
+  it("returns SCHEDULED bookings with startsAt >= now, ordered ascending", async () => {
+    const ctx = await makeCtx();
+    const c = await prisma.customer.create({
+      data: { workspaceId: ctx.workspaceId, name: "C" },
+    });
+    const proc = await prisma.procedure.create({
+      data: { workspaceId: ctx.workspaceId, name: "P" },
+    });
+    const t1 = new Date(Date.now() + 1 * 86400000);
+    const t2 = new Date(Date.now() + 2 * 86400000);
+    const t3 = new Date(Date.now() + 3 * 86400000);
+    await makeBooking(ctx, c.id, proc.id, t3, "SCHEDULED");
+    await makeBooking(ctx, c.id, proc.id, t1, "SCHEDULED");
+    await makeBooking(ctx, c.id, proc.id, t2, "SCHEDULED");
+
+    const rows = await listCustomerUpcomingBookings(ctx, c.id);
+    expect(rows.map((r) => r.startsAt.getTime())).toEqual([
+      t1.getTime(),
+      t2.getTime(),
+      t3.getTime(),
+    ]);
+  });
+
+  it("excludes past bookings and non-SCHEDULED statuses", async () => {
+    const ctx = await makeCtx();
+    const c = await prisma.customer.create({
+      data: { workspaceId: ctx.workspaceId, name: "C" },
+    });
+    const proc = await prisma.procedure.create({
+      data: { workspaceId: ctx.workspaceId, name: "P" },
+    });
+    const past = new Date(Date.now() - 86400000);
+    const future = new Date(Date.now() + 86400000);
+    await makeBooking(ctx, c.id, proc.id, past, "SCHEDULED");      // past — excluded
+    await makeBooking(ctx, c.id, proc.id, future, "COMPLETED");    // future but not SCHEDULED — excluded
+    await makeBooking(ctx, c.id, proc.id, future, "CANCELLED");    // excluded
+    await makeBooking(ctx, c.id, proc.id, future, "NO_SHOW");      // excluded
+    await makeBooking(ctx, c.id, proc.id, future, "SCHEDULED");    // included
+
+    const rows = await listCustomerUpcomingBookings(ctx, c.id);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]!.status).toBe("SCHEDULED");
+  });
+
+  it("does not return bookings from other customers", async () => {
+    const ctx = await makeCtx();
+    const c1 = await prisma.customer.create({
+      data: { workspaceId: ctx.workspaceId, name: "Mine" },
+    });
+    const c2 = await prisma.customer.create({
+      data: { workspaceId: ctx.workspaceId, name: "Theirs" },
+    });
+    const proc = await prisma.procedure.create({
+      data: { workspaceId: ctx.workspaceId, name: "P" },
+    });
+    const future = new Date(Date.now() + 86400000);
+    await makeBooking(ctx, c2.id, proc.id, future, "SCHEDULED");
+    await makeBooking(ctx, c1.id, proc.id, future, "SCHEDULED");
+
+    const rows = await listCustomerUpcomingBookings(ctx, c1.id);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]!.customerId).toBe(c1.id);
+  });
+});
+
+describe("listCustomerPastBookings", () => {
+  it("returns bookings with startsAt < now (any status), ordered descending", async () => {
+    const ctx = await makeCtx();
+    const c = await prisma.customer.create({
+      data: { workspaceId: ctx.workspaceId, name: "C" },
+    });
+    const proc = await prisma.procedure.create({
+      data: { workspaceId: ctx.workspaceId, name: "P" },
+    });
+    const t1 = new Date(Date.now() - 1 * 86400000);
+    const t2 = new Date(Date.now() - 2 * 86400000);
+    const t3 = new Date(Date.now() - 3 * 86400000);
+    await makeBooking(ctx, c.id, proc.id, t3, "COMPLETED");
+    await makeBooking(ctx, c.id, proc.id, t1, "NO_SHOW");
+    await makeBooking(ctx, c.id, proc.id, t2, "CANCELLED");
+
+    const rows = await listCustomerPastBookings(ctx, c.id, { skip: 0, take: 20 });
+    expect(rows.map((r) => r.startsAt.getTime())).toEqual([
+      t1.getTime(),
+      t2.getTime(),
+      t3.getTime(),
+    ]);
+  });
+
+  it("respects skip and take", async () => {
+    const ctx = await makeCtx();
+    const c = await prisma.customer.create({
+      data: { workspaceId: ctx.workspaceId, name: "C" },
+    });
+    const proc = await prisma.procedure.create({
+      data: { workspaceId: ctx.workspaceId, name: "P" },
+    });
+    for (let i = 1; i <= 5; i++) {
+      await makeBooking(
+        ctx,
+        c.id,
+        proc.id,
+        new Date(Date.now() - i * 86400000),
+        "COMPLETED",
+      );
+    }
+
+    const page1 = await listCustomerPastBookings(ctx, c.id, { skip: 0, take: 2 });
+    const page2 = await listCustomerPastBookings(ctx, c.id, { skip: 2, take: 2 });
+    expect(page1).toHaveLength(2);
+    expect(page2).toHaveLength(2);
+    expect(page1.map((r) => r.id)).not.toEqual(page2.map((r) => r.id));
+  });
+
+  it("excludes future bookings", async () => {
+    const ctx = await makeCtx();
+    const c = await prisma.customer.create({
+      data: { workspaceId: ctx.workspaceId, name: "C" },
+    });
+    const proc = await prisma.procedure.create({
+      data: { workspaceId: ctx.workspaceId, name: "P" },
+    });
+    await makeBooking(ctx, c.id, proc.id, new Date(Date.now() + 86400000), "SCHEDULED");
+    await makeBooking(ctx, c.id, proc.id, new Date(Date.now() - 86400000), "COMPLETED");
+
+    const rows = await listCustomerPastBookings(ctx, c.id, { skip: 0, take: 20 });
+    expect(rows).toHaveLength(1);
+    expect(rows[0]!.status).toBe("COMPLETED");
   });
 });
