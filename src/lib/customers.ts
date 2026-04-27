@@ -96,3 +96,89 @@ export async function deleteCustomer(ctx: GraphQLContext, id: string): Promise<t
     throw err;
   }
 }
+
+export type CustomerStats = {
+  totalBookings: number;
+  completedBookings: number;
+  noShowBookings: number;
+  cancelledBookings: number;
+  pastBookingsCount: number;
+  lastVisit: Date | null;
+  nextVisit: Date | null;
+  totalSpent: number;
+};
+
+export async function getCustomerStats(
+  ctx: GraphQLContext,
+  customerId: string,
+): Promise<CustomerStats> {
+  const now = new Date();
+  const [statusCounts, pastCount, lastVisitAgg, nextVisitAgg, completedRows] =
+    await Promise.all([
+      ctx.prisma.booking.groupBy({
+        by: ["status"],
+        where: { customerId, workspaceId: ctx.workspaceId },
+        _count: { _all: true },
+      }),
+      ctx.prisma.booking.count({
+        where: {
+          customerId,
+          workspaceId: ctx.workspaceId,
+          startsAt: { lt: now },
+        },
+      }),
+      ctx.prisma.booking.aggregate({
+        where: {
+          customerId,
+          workspaceId: ctx.workspaceId,
+          status: "COMPLETED",
+        },
+        _max: { startsAt: true },
+      }),
+      ctx.prisma.booking.aggregate({
+        where: {
+          customerId,
+          workspaceId: ctx.workspaceId,
+          status: "SCHEDULED",
+          startsAt: { gte: now },
+        },
+        _min: { startsAt: true },
+      }),
+      ctx.prisma.booking.findMany({
+        where: {
+          customerId,
+          workspaceId: ctx.workspaceId,
+          status: "COMPLETED",
+        },
+        select: { procedure: { select: { price: true } } },
+      }),
+    ]);
+
+  let totalBookings = 0;
+  let completedBookings = 0;
+  let noShowBookings = 0;
+  let cancelledBookings = 0;
+  for (const row of statusCounts) {
+    const n = row._count._all;
+    totalBookings += n;
+    if (row.status === "COMPLETED") completedBookings = n;
+    else if (row.status === "NO_SHOW") noShowBookings = n;
+    else if (row.status === "CANCELLED") cancelledBookings = n;
+  }
+
+  const totalSpent = completedRows.reduce(
+    (sum, r) => sum + (r.procedure.price ? r.procedure.price.toNumber() : 0),
+    0,
+  );
+
+  return {
+    totalBookings,
+    completedBookings,
+    noShowBookings,
+    cancelledBookings,
+    pastBookingsCount: pastCount,
+    lastVisit: lastVisitAgg._max.startsAt ?? null,
+    nextVisit: nextVisitAgg._min.startsAt ?? null,
+    totalSpent,
+  };
+}

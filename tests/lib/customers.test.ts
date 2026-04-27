@@ -6,6 +6,7 @@ import {
   createCustomer,
   deleteCustomer,
   getCustomer,
+  getCustomerStats,
   listCustomers,
   updateCustomer,
 } from "@/lib/customers";
@@ -255,5 +256,171 @@ describe("getCustomer", () => {
     });
     const result = await getCustomer(ctx, foreign.id);
     expect(result).toBeNull();
+  });
+});
+
+async function makeBooking(
+  ctx: GraphQLContext,
+  customerId: string,
+  procedureId: string,
+  startsAt: Date,
+  status: "SCHEDULED" | "COMPLETED" | "CANCELLED" | "NO_SHOW" = "SCHEDULED",
+) {
+  return prisma.booking.create({
+    data: {
+      workspaceId: ctx.workspaceId,
+      customerId,
+      procedureId,
+      startsAt,
+      durationMinutes: 60,
+      status,
+    },
+  });
+}
+
+describe("getCustomerStats", () => {
+  it("returns all-zero stats when the customer has no bookings", async () => {
+    const ctx = await makeCtx();
+    const c = await prisma.customer.create({
+      data: { workspaceId: ctx.workspaceId, name: "Empty" },
+    });
+    const stats = await getCustomerStats(ctx, c.id);
+    expect(stats).toEqual({
+      totalBookings: 0,
+      completedBookings: 0,
+      noShowBookings: 0,
+      cancelledBookings: 0,
+      pastBookingsCount: 0,
+      lastVisit: null,
+      nextVisit: null,
+      totalSpent: 0,
+    });
+  });
+
+  it("counts bookings by status", async () => {
+    const ctx = await makeCtx();
+    const c = await prisma.customer.create({
+      data: { workspaceId: ctx.workspaceId, name: "Mixed" },
+    });
+    const proc = await prisma.procedure.create({
+      data: { workspaceId: ctx.workspaceId, name: "Mani" },
+    });
+    const past = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    const future = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    await makeBooking(ctx, c.id, proc.id, past, "COMPLETED");
+    await makeBooking(ctx, c.id, proc.id, past, "COMPLETED");
+    await makeBooking(ctx, c.id, proc.id, past, "NO_SHOW");
+    await makeBooking(ctx, c.id, proc.id, past, "CANCELLED");
+    await makeBooking(ctx, c.id, proc.id, future, "SCHEDULED");
+
+    const stats = await getCustomerStats(ctx, c.id);
+    expect(stats.totalBookings).toBe(5);
+    expect(stats.completedBookings).toBe(2);
+    expect(stats.noShowBookings).toBe(1);
+    expect(stats.cancelledBookings).toBe(1);
+  });
+
+  it("computes pastBookingsCount as bookings with startsAt < now (any status)", async () => {
+    const ctx = await makeCtx();
+    const c = await prisma.customer.create({
+      data: { workspaceId: ctx.workspaceId, name: "C" },
+    });
+    const proc = await prisma.procedure.create({
+      data: { workspaceId: ctx.workspaceId, name: "P" },
+    });
+    const past = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    const future = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    await makeBooking(ctx, c.id, proc.id, past, "COMPLETED");
+    await makeBooking(ctx, c.id, proc.id, past, "CANCELLED");
+    await makeBooking(ctx, c.id, proc.id, future, "SCHEDULED");
+
+    const stats = await getCustomerStats(ctx, c.id);
+    expect(stats.pastBookingsCount).toBe(2);
+  });
+
+  it("returns the latest COMPLETED startsAt as lastVisit", async () => {
+    const ctx = await makeCtx();
+    const c = await prisma.customer.create({
+      data: { workspaceId: ctx.workspaceId, name: "C" },
+    });
+    const proc = await prisma.procedure.create({
+      data: { workspaceId: ctx.workspaceId, name: "P" },
+    });
+    const older = new Date("2026-01-01T10:00:00Z");
+    const newer = new Date("2026-03-01T10:00:00Z");
+    await makeBooking(ctx, c.id, proc.id, older, "COMPLETED");
+    await makeBooking(ctx, c.id, proc.id, newer, "COMPLETED");
+
+    const stats = await getCustomerStats(ctx, c.id);
+    expect(stats.lastVisit?.toISOString()).toBe(newer.toISOString());
+  });
+
+  it("returns null lastVisit when no COMPLETED bookings exist", async () => {
+    const ctx = await makeCtx();
+    const c = await prisma.customer.create({
+      data: { workspaceId: ctx.workspaceId, name: "C" },
+    });
+    const proc = await prisma.procedure.create({
+      data: { workspaceId: ctx.workspaceId, name: "P" },
+    });
+    await makeBooking(ctx, c.id, proc.id, new Date("2026-01-01"), "SCHEDULED");
+    const stats = await getCustomerStats(ctx, c.id);
+    expect(stats.lastVisit).toBeNull();
+  });
+
+  it("returns the earliest future SCHEDULED startsAt as nextVisit", async () => {
+    const ctx = await makeCtx();
+    const c = await prisma.customer.create({
+      data: { workspaceId: ctx.workspaceId, name: "C" },
+    });
+    const proc = await prisma.procedure.create({
+      data: { workspaceId: ctx.workspaceId, name: "P" },
+    });
+    const sooner = new Date(Date.now() + 1 * 24 * 60 * 60 * 1000);
+    const later = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+    await makeBooking(ctx, c.id, proc.id, later, "SCHEDULED");
+    await makeBooking(ctx, c.id, proc.id, sooner, "SCHEDULED");
+    const stats = await getCustomerStats(ctx, c.id);
+    expect(stats.nextVisit?.getTime()).toBe(sooner.getTime());
+  });
+
+  it("returns null nextVisit when no future SCHEDULED bookings", async () => {
+    const ctx = await makeCtx();
+    const c = await prisma.customer.create({
+      data: { workspaceId: ctx.workspaceId, name: "C" },
+    });
+    const proc = await prisma.procedure.create({
+      data: { workspaceId: ctx.workspaceId, name: "P" },
+    });
+    const past = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    await makeBooking(ctx, c.id, proc.id, past, "SCHEDULED");
+    const stats = await getCustomerStats(ctx, c.id);
+    expect(stats.nextVisit).toBeNull();
+  });
+
+  it("sums procedure.price for COMPLETED bookings into totalSpent", async () => {
+    const ctx = await makeCtx();
+    const c = await prisma.customer.create({
+      data: { workspaceId: ctx.workspaceId, name: "C" },
+    });
+    const procA = await prisma.procedure.create({
+      data: { workspaceId: ctx.workspaceId, name: "A", price: "30.00" },
+    });
+    const procB = await prisma.procedure.create({
+      data: { workspaceId: ctx.workspaceId, name: "B", price: "45.50" },
+    });
+    const procFree = await prisma.procedure.create({
+      data: { workspaceId: ctx.workspaceId, name: "Free" },
+    });
+    const past = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    await makeBooking(ctx, c.id, procA.id, past, "COMPLETED");
+    await makeBooking(ctx, c.id, procB.id, past, "COMPLETED");
+    await makeBooking(ctx, c.id, procFree.id, past, "COMPLETED");
+    // SCHEDULED & CANCELLED should NOT contribute
+    await makeBooking(ctx, c.id, procA.id, past, "CANCELLED");
+    await makeBooking(ctx, c.id, procA.id, new Date(Date.now() + 86400000), "SCHEDULED");
+
+    const stats = await getCustomerStats(ctx, c.id);
+    expect(stats.totalSpent).toBe(75.5);
   });
 });
