@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Calendar, Users, ListTodo } from "lucide-react";
+import { Calendar, Users, ListTodo, LayoutDashboard } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const tabs = [
+  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/calendar", label: "Calendar", icon: Calendar },
   { href: "/customers", label: "Customers", icon: Users },
   { href: "/procedures", label: "Procedures", icon: ListTodo },
