@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 import { serverGraphQLClient } from "@/lib/graphql-client";
 import { dayWindowInTz, fallbackTz } from "@/lib/calendar-tz";
+import { BookingRow, dateStr } from "@/components/BookingRow";
 
 type BookingStatus = "SCHEDULED" | "COMPLETED" | "CANCELLED" | "NO_SHOW";
 
@@ -41,36 +42,6 @@ const CUSTOMERS_QUERY = /* GraphQL */ `
     customers { id }
   }
 `;
-
-function dateStr(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
-
-function formatBookingTime(startsAt: string, todayStr: string): string {
-  const d = new Date(startsAt);
-  const time = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-  if (dateStr(d) === todayStr) return time;
-  const datePart = d.toLocaleDateString([], { month: "short", day: "numeric" });
-  return `${datePart} · ${time}`;
-}
-
-function statusBadgeClass(status: BookingStatus): string {
-  switch (status) {
-    case "SCHEDULED":  return "bg-blue-100 text-blue-800";
-    case "COMPLETED":  return "bg-emerald-100 text-emerald-800";
-    case "CANCELLED":  return "bg-gray-100 text-gray-500";
-    case "NO_SHOW":    return "bg-red-100 text-red-700";
-  }
-}
-
-function statusLabel(status: BookingStatus): string {
-  switch (status) {
-    case "SCHEDULED": return "Scheduled";
-    case "COMPLETED": return "Completed";
-    case "CANCELLED": return "Cancelled";
-    case "NO_SHOW":   return "No-show";
-  }
-}
 
 export default async function DashboardPage() {
   const jar = await cookies();
@@ -168,26 +139,15 @@ export default async function DashboardPage() {
         ) : (
           <ul className="space-y-2">
             {upcomingBookings.map((b) => (
-              <li
+              <BookingRow
                 key={b.id}
-                data-testid="dashboard-schedule-row"
-                className="flex items-center justify-between rounded-lg border px-4 py-3 text-sm"
-              >
-                <div className="flex items-center gap-4">
-                  <span className="w-28 font-mono text-xs tabular-nums text-muted-foreground">
-                    {formatBookingTime(b.startsAt, today)}
-                  </span>
-                  <div>
-                    <span className="font-medium">{b.customer.name}</span>
-                    <span className="text-muted-foreground"> · {b.procedure.name}</span>
-                  </div>
-                </div>
-                <span
-                  className={`rounded-full px-2 py-0.5 text-xs font-medium ${statusBadgeClass(b.status)}`}
-                >
-                  {statusLabel(b.status)}
-                </span>
-              </li>
+                testId="dashboard-schedule-row"
+                startsAt={b.startsAt}
+                status={b.status}
+                customerName={b.customer.name}
+                procedureName={b.procedure.name}
+                todayStr={today}
+              />
             ))}
           </ul>
         )}
