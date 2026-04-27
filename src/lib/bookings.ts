@@ -46,7 +46,7 @@ async function assertProcedureInWorkspace(ctx: GraphQLContext, procedureId: stri
 
 export type BookingWithRelations = Booking & {
   customer: { id: string; name: string };
-  procedure: { id: string; name: string };
+  procedure: { id: string; name: string; price: Prisma.Decimal | null };
 };
 
 export async function listBookings(
@@ -61,7 +61,7 @@ export async function listBookings(
     orderBy: { startsAt: "asc" },
     include: {
       customer: { select: { id: true, name: true } },
-      procedure: { select: { id: true, name: true } },
+      procedure: { select: { id: true, name: true, price: true } },
     },
   });
 }

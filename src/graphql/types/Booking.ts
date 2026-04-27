@@ -1,3 +1,4 @@
+import type { Decimal } from "@prisma/client/runtime/library";
 import { builder } from "../builder";
 import { listBookings, type BookingWithRelations } from "@/lib/bookings";
 
@@ -15,13 +16,19 @@ BookingCustomerSummaryRef.implement({
   }),
 });
 
-const BookingProcedureSummaryRef = builder.objectRef<{ id: string; name: string }>(
-  "BookingProcedureSummary",
-);
+const BookingProcedureSummaryRef = builder.objectRef<{
+  id: string;
+  name: string;
+  price: Decimal | null;
+}>("BookingProcedureSummary");
 BookingProcedureSummaryRef.implement({
   fields: (t) => ({
     id: t.exposeID("id"),
     name: t.exposeString("name"),
+    price: t.float({
+      nullable: true,
+      resolve: (p) => (p.price != null ? p.price.toNumber() : null),
+    }),
   }),
 });
 
