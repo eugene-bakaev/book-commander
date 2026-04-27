@@ -167,7 +167,7 @@ export async function getCustomerStats(
   }
 
   const totalSpent = completedRows.reduce(
-    (sum, r) => sum + (r.procedure.price ? r.procedure.price.toNumber() : 0),
+    (sum, r) => sum + (r.procedure.price != null ? r.procedure.price.toNumber() : 0),
     0,
   );
 
