@@ -5,6 +5,7 @@ import { NotFoundError, ValidationError } from "@/lib/errors";
 import {
   createCustomer,
   deleteCustomer,
+  getCustomer,
   listCustomers,
   updateCustomer,
 } from "@/lib/customers";
@@ -226,5 +227,33 @@ describe("deleteCustomer", () => {
     await expect(deleteCustomer(ctx, c.id)).rejects.toThrow(
       /has bookings; cancel or delete them first/i,
     );
+  });
+});
+
+describe("getCustomer", () => {
+  it("returns the customer when id matches the workspace", async () => {
+    const ctx = await makeCtx();
+    const c = await prisma.customer.create({
+      data: { workspaceId: ctx.workspaceId, name: "Jane" },
+    });
+    const result = await getCustomer(ctx, c.id);
+    expect(result?.id).toBe(c.id);
+    expect(result?.name).toBe("Jane");
+  });
+
+  it("returns null when the id does not exist", async () => {
+    const ctx = await makeCtx();
+    const result = await getCustomer(ctx, "non-existent-id");
+    expect(result).toBeNull();
+  });
+
+  it("returns null for a customer in another workspace", async () => {
+    const ctx = await makeCtx();
+    const other = await makeCtx("Other");
+    const foreign = await prisma.customer.create({
+      data: { workspaceId: other.workspaceId, name: "Foreign" },
+    });
+    const result = await getCustomer(ctx, foreign.id);
+    expect(result).toBeNull();
   });
 });

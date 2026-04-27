@@ -23,6 +23,12 @@ function normalizeOptional(
   return trimmed === "" ? null : trimmed;
 }
 
+export async function getCustomer(ctx: GraphQLContext, id: string) {
+  return ctx.prisma.customer.findFirst({
+    where: { id, workspaceId: ctx.workspaceId },
+  });
+}
+
 // Post-sort in JS so the order is case-insensitive. Prisma's
 // orderBy on Postgres is byte-order, which would put uppercase
 // before lowercase ("Charlie" before "alice"). The list is at most
