@@ -80,11 +80,13 @@ const QUERY = /* GraphQL */ `
 
 const PAST_PAGE_SIZE = 20;
 
+const MAX_PAST_TAKE = 200;
+
 function parsePastTake(raw: string | string[] | undefined): number {
   if (typeof raw !== "string") return PAST_PAGE_SIZE;
   const n = parseInt(raw, 10);
   if (!Number.isFinite(n) || n <= 0) return PAST_PAGE_SIZE;
-  return n;
+  return Math.min(n, MAX_PAST_TAKE);
 }
 
 function formatVisitDate(iso: string | null): string {

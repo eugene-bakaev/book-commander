@@ -61,7 +61,7 @@ CustomerRef.implement({
       resolve: (c, args, ctx) =>
         listCustomerPastBookings(ctx, c.id, {
           skip: args.skip ?? 0,
-          take: args.take ?? 20,
+          take: Math.min(args.take ?? 20, 200),
         }),
     }),
   }),
