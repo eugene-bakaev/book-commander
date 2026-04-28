@@ -28,6 +28,19 @@ const UPCOMING_QUERY = /* GraphQL */ `
   }
 `;
 
+const PAST_QUERY = /* GraphQL */ `
+  query PastBookings($from: DateTime!, $to: DateTime!) {
+    bookings(from: $from, to: $to) {
+      id
+      startsAt
+      durationMinutes
+      status
+      customer { name }
+      procedures { name }
+    }
+  }
+`;
+
 const WEEK_QUERY = /* GraphQL */ `
   query WeekBookings($from: DateTime!, $to: DateTime!) {
     bookings(from: $from, to: $to) {
@@ -55,10 +68,12 @@ export default async function DashboardPage() {
   const weekToDate = dayWindowInTz(weekEnd, tz).to;
   const upcomingFrom = now.toISOString();
   const upcomingTo = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000).toISOString();
+  const pastFrom = new Date(now);
+  pastFrom.setFullYear(pastFrom.getFullYear() - 1);
 
   const client = await serverGraphQLClient();
 
-  const [todayData, weekData, customersData, upcomingData] = await Promise.all([
+  const [todayData, weekData, customersData, upcomingData, pastData] = await Promise.all([
     client.request<{ bookings: { id: string; status: BookingStatus }[] }>(
       `query TodayCount($from: DateTime!, $to: DateTime!) { bookings(from: $from, to: $to) { id status } }`,
       { from: todayFrom, to: todayTo },
@@ -72,6 +87,10 @@ export default async function DashboardPage() {
       from: upcomingFrom,
       to: upcomingTo,
     }),
+    client.request<{ bookings: BookingItem[] }>(PAST_QUERY, {
+      from: pastFrom.toISOString(),
+      to: now.toISOString(),
+    }),
   ]);
 
   const todayActive = todayData.bookings.filter(
@@ -82,6 +101,11 @@ export default async function DashboardPage() {
   ).length;
   const customerCount = customersData.customers.length;
   const upcomingBookings = upcomingData.bookings.slice(0, 5);
+  const pastBookings = pastData.bookings
+    .toSorted(
+      (a, b) => new Date(b.startsAt).getTime() - new Date(a.startsAt).getTime(),
+    )
+    .slice(0, 10);
 
   return (
     <div className="mx-auto max-w-3xl space-y-6 p-4 md:p-6">
@@ -142,6 +166,35 @@ export default async function DashboardPage() {
               <BookingRow
                 key={b.id}
                 testId="dashboard-schedule-row"
+                startsAt={b.startsAt}
+                status={b.status}
+                customerName={b.customer.name}
+                procedureName={b.procedures.map((p) => p.name).join(" + ")}
+                todayStr={today}
+              />
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <div>
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="font-medium">Past bookings</h2>
+          <Link href="/calendar" className="text-sm text-muted-foreground hover:underline">
+            View calendar →
+          </Link>
+        </div>
+
+        {pastBookings.length === 0 ? (
+          <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
+            No past bookings.
+          </p>
+        ) : (
+          <ul className="space-y-2">
+            {pastBookings.map((b) => (
+              <BookingRow
+                key={b.id}
+                testId="dashboard-past-row"
                 startsAt={b.startsAt}
                 status={b.status}
                 customerName={b.customer.name}

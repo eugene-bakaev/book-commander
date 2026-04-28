@@ -42,15 +42,17 @@ landing page after sign-in but isn't a primary navigation destination.
 
 Route: `/dashboard`.
 
-Server component, fetches three queries in parallel:
+Server component, fetches dashboard queries in parallel:
 
 - Today's active bookings count (status `SCHEDULED | COMPLETED`).
 - This-week's active bookings count.
 - Customer count.
 - Next 5 upcoming bookings (next 30 days).
+- Last 10 past bookings (previous year, `startsAt < now`, all statuses).
 
-Renders a stat-card grid (3 cards) and a "Upcoming bookings" list (using
-the shared `BookingRow` component). "Add booking" jumps to `/calendar`.
+Renders a stat-card grid (3 cards), an "Upcoming bookings" list, and a
+compact "Past bookings" list. Both booking lists use the shared `BookingRow`
+component. "Add booking" jumps to `/calendar`.
 
 Files:
 
