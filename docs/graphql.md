@@ -164,11 +164,11 @@ queries can pass either ISO strings or `Date.toISOString()` interchangeably.
 
 ### Embedded summary types (avoid N+1)
 
-The Calendar page wants `customer.name` and `procedure.name` for each
-booking but doesn't need the full `Customer` shape. Rather than
-materialize a top-level `Customer` for every booking, the lib function
-`listBookings` includes a `select: { id, name }` for both relations and
-the GraphQL type exposes them as small embedded "summary" types:
+The Calendar page wants `customer.name` and ordered procedure names for
+each booking but doesn't need the full `Customer` / `Procedure` shapes.
+Rather than materialize top-level objects for every booking, the lib
+function `listBookings` includes small relation selects and the GraphQL
+type exposes them as embedded summary types:
 
 ```ts
 const BookingCustomerSummaryRef = builder.objectRef<{ id: string; name: string }>(
@@ -178,6 +178,11 @@ const BookingCustomerSummaryRef = builder.objectRef<{ id: string; name: string }
 
 This keeps the calendar query a single round trip and avoids per-row
 resolvers that would each do a Prisma fetch.
+
+`Booking.procedures` returns an ordered array of
+`BookingProcedureSummary` values. Duplicate procedures are preserved
+because the underlying `BookingProcedure` rows are ordered entries, not a
+unique set.
 
 ### No mutations
 

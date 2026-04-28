@@ -51,7 +51,7 @@ tests/
     workspace.test.ts     # provisionDefaultWorkspace happy + idempotent + name fallback
     procedures.test.ts    # CRUD + workspace isolation + delete-with-bookings
     customers.test.ts     # CRUD + stats + upcoming/past lists + workspace isolation
-    bookings.test.ts      # CRUD + conflicts + workspace isolation + invalid input
+    bookings.test.ts      # CRUD + multiple procedures + conflicts + workspace isolation + invalid input
   graphql/
     context.test.ts       # buildContext: 401 on no session, returns ctx, repairs missing default workspace
     resolvers.test.ts     # me, currentWorkspace via in-memory Yoga
@@ -130,7 +130,7 @@ e2e/
   smoke.spec.ts           # signed-in user lands on dashboard, sees workspace, signs out
   procedures.spec.ts      # CRUD: create, edit, delete
   customers.spec.ts       # CRUD: create, edit, delete
-  calendar.spec.ts        # CRUD + conflict path + day nav + inline + new customer
+  calendar.spec.ts        # CRUD + multiple procedures + conflict path + day nav + inline + new customer
 ```
 
 ### Patterns
@@ -143,7 +143,7 @@ e2e/
   text where possible — text changes break tests.
 - **Pre-seed minimal data via direct DB writes**, not by driving through
   the UI, when the test isn't *about* creating that data. The `calendar`
-  spec seeds a customer + procedure directly so it can focus on
+  spec seeds a customer + procedures directly so it can focus on
   bookings.
 
 ### Running

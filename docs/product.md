@@ -66,7 +66,7 @@ Domain words you'll encounter in code, specs, and docs.
 | **Membership** | The join table linking a User to a Workspace, with a `role` (currently always `OWNER`). Future roles like `STAFF` would land here. |
 | **Customer** | A person the master serves. No login, no email required (just a name; phone and notes are optional). |
 | **Procedure** | A service the master offers (e.g. "Haircut", "Coloring"). Has a name and an optional `price` (a Prisma `Decimal`). |
-| **Booking** | A scheduled appointment: customer + procedure + start time + duration + status + optional notes. |
+| **Booking** | A scheduled appointment: customer + one or more ordered procedure entries + start time + duration + status + optional notes. |
 | **Status** (booking) | `SCHEDULED` (default), `COMPLETED`, `CANCELLED`, `NO_SHOW`. Status is also our soft-delete: cancelled bookings are still visible in history but excluded from conflict detection. |
 | **Conflict** | When a new/edited booking overlaps an existing active (non-cancelled / non-no-show) booking. Surfaced as a non-blocking warning in the booking dialog with a "Save anyway" affordance. |
 | **AppShell** | The chrome around every authenticated page: top header (workspace name + avatar), bottom tab bar (mobile), side nav (desktop). |

@@ -75,7 +75,7 @@ full design rationale.
 - Reads `tz` cookie (set by the client on first load).
 - Computes the UTC day-window via `dayWindowInTz`.
 - Issues **one** GraphQL request that fetches:
-  - Today's bookings (with embedded customer + procedure summary).
+  - Today's bookings (with embedded customer + ordered procedure summaries).
   - All customers (`{ id name }` for the dropdown).
   - All procedures (`{ id name }` for the dropdown).
 - Renders `<CalendarClient ... />` with the data and the three server
@@ -109,7 +109,9 @@ full design rationale.
 - Customer dropdown with **inline `+ New customer`** affordance: toggles
   a small mini-form that calls `createCustomerAction`; on success
   `router.refresh()` and the new customer is auto-selected.
-- Procedure dropdown — same pattern.
+- Procedure repeat rows — each row is a procedure dropdown, with add /
+  remove controls. The same procedure may be selected more than once in
+  one booking. Inline `+ New procedure` is still available.
 - Datetime + duration + status (edit mode only) + notes.
 - **Conflict banner**: if `state.ok === true && state.conflicts.length`,
   shows a yellow "Overlaps with: …" banner. The booking is *already
@@ -233,7 +235,7 @@ src/graphql/types/Procedure.ts
 
 - **`BookingRow`** (`src/components/BookingRow.tsx`) — shared row used
   by both Dashboard and the Customer detail page. Takes `startsAt`,
-  `status`, optional `customerName`, `procedureName`, and a `todayStr`
+  `status`, optional `customerName`, joined `procedureName`, and a `todayStr`
   for "Today / Tomorrow / Date" relative formatting.
 - **`DialogClose` pattern** — every dialog uses the
   `<DialogClose render={<Button variant="outline">Cancel</Button>} />`

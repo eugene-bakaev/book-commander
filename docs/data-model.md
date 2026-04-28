@@ -25,12 +25,10 @@ This page walks through what's there and why each decision was made.
             │            │            │
             ▼            ▼            ▼
         Procedure    Customer      Booking
-         (1..*)       (1..*)        (1..*)
-                                    │
-                                    │ many
-                                    ▼
-                          (Customer, Procedure)
-                          via Restrict FK
+            ▲        (1..*)        (1..*)
+            │                       │
+            └──── BookingProcedure ◄┘
+                  ordered rows
 
   Auth.js adapter tables: Account, Session, VerificationToken
 ```
@@ -126,7 +124,7 @@ model Procedure {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  bookings    Booking[]
+  bookingProcedures BookingProcedure[]
 
   @@index([workspaceId])
 }
@@ -134,9 +132,8 @@ model Procedure {
 
 - `price` is `Decimal(10,2)` — precise; never expose as a JS number to
   the GraphQL client without `.toNumber()` (the type module does this).
-- The reverse relation to `Booking` exists because of the FK on
-  `Booking.procedureId`. Note that **deletes are restricted** by the
-  Booking side — see Booking.
+- The reverse relation goes through `BookingProcedure`. Note that
+  **deletes are restricted** by the join row FK — see Booking.
 
 ### `Customer`
 
@@ -177,7 +174,6 @@ model Booking {
   id              String        @id @default(cuid())
   workspaceId     String
   customerId      String
-  procedureId     String
   startsAt        DateTime
   durationMinutes Int
   status          BookingStatus @default(SCHEDULED)
@@ -187,18 +183,36 @@ model Booking {
 
   workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   customer  Customer  @relation(fields: [customerId],  references: [id], onDelete: Restrict)
-  procedure Procedure @relation(fields: [procedureId], references: [id], onDelete: Restrict)
+  procedures BookingProcedure[]
 
   @@index([workspaceId, startsAt])
   @@index([customerId])
+}
+
+model BookingProcedure {
+  id          String @id @default(cuid())
+  bookingId   String
+  procedureId String
+  position    Int
+
+  booking   Booking   @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  procedure Procedure @relation(fields: [procedureId], references: [id], onDelete: Restrict)
+
+  @@unique([bookingId, position])
   @@index([procedureId])
 }
 ```
 
 Decisions baked in here:
 
-- **`onDelete: Restrict` on `customer` and `procedure`.** Deleting a
-  customer/procedure that still has bookings is forbidden by the DB.
+- **Multiple procedures per booking.** `BookingProcedure` stores ordered
+  procedure entries. `(bookingId, procedureId)` is intentionally *not*
+  unique, so the same procedure can appear multiple times in one booking.
+  `durationMinutes` remains an appointment-level manual field; procedure
+  rows do not carry their own duration or price snapshot.
+- **`onDelete: Restrict` on `customer` and procedure join rows.**
+  Deleting a customer/procedure that still has bookings is forbidden by
+  the DB.
   `src/lib/customers.ts#deleteCustomer` and
   `src/lib/procedures.ts#deleteProcedure` catch the Prisma `P2003` and
   rethrow as `ValidationError("Customer has bookings; cancel or delete
