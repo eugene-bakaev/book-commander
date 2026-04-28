@@ -12,7 +12,7 @@ type BookingItem = {
   durationMinutes: number;
   status: BookingStatus;
   customer: { name: string };
-  procedure: { name: string };
+  procedures: { name: string }[];
 };
 
 const UPCOMING_QUERY = /* GraphQL */ `
@@ -23,7 +23,7 @@ const UPCOMING_QUERY = /* GraphQL */ `
       durationMinutes
       status
       customer { name }
-      procedure { name }
+      procedures { name }
     }
   }
 `;
@@ -145,7 +145,7 @@ export default async function DashboardPage() {
                 startsAt={b.startsAt}
                 status={b.status}
                 customerName={b.customer.name}
-                procedureName={b.procedure.name}
+                procedureName={b.procedures.map((p) => p.name).join(" + ")}
                 todayStr={today}
               />
             ))}

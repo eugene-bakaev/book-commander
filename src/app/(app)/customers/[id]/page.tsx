@@ -17,7 +17,7 @@ type BookingItem = {
   durationMinutes: number;
   status: BookingStatus;
   customer: { id: string; name: string };
-  procedure: { id: string; name: string };
+  procedures: { id: string; name: string }[];
 };
 
 type CustomerData = {
@@ -64,7 +64,7 @@ const QUERY = /* GraphQL */ `
         durationMinutes
         status
         customer { id name }
-        procedure { id name }
+        procedures { id name }
       }
       pastBookings(skip: 0, take: $pastTake) {
         id
@@ -72,7 +72,7 @@ const QUERY = /* GraphQL */ `
         durationMinutes
         status
         customer { id name }
-        procedure { id name }
+        procedures { id name }
       }
     }
   }
@@ -213,7 +213,7 @@ export default async function CustomerDetailPage({
                 testId="customer-upcoming-row"
                 startsAt={b.startsAt}
                 status={b.status}
-                procedureName={b.procedure.name}
+                procedureName={b.procedures.map((p) => p.name).join(" + ")}
                 todayStr={today}
               />
             ))}
@@ -236,7 +236,7 @@ export default async function CustomerDetailPage({
                   testId="customer-past-row"
                   startsAt={b.startsAt}
                   status={b.status}
-                  procedureName={b.procedure.name}
+                  procedureName={b.procedures.map((p) => p.name).join(" + ")}
                   todayStr={today}
                 />
               ))}

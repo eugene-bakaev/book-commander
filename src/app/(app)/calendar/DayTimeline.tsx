@@ -169,6 +169,10 @@ function statusColors(status: BookingRow["status"]): string {
   }
 }
 
+function procedureLabel(booking: BookingRow): string {
+  return booking.procedures.map((p) => p.name).join(" + ");
+}
+
 export function DayTimeline({ bookings, dateStr, onEditBooking, onCreateAtSlot }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -234,7 +238,7 @@ export function DayTimeline({ bookings, dateStr, onEditBooking, onCreateAtSlot }
                     hour: "2-digit",
                     minute: "2-digit",
                   })}{" "}
-                  · {b.customer.name} · {b.procedure.name}
+                  · {b.customer.name} · {procedureLabel(b)}
                 </span>
                 <span className="rounded bg-background px-1.5 py-0.5 text-[10px] uppercase">
                   {b.status === "CANCELLED" ? "Cancelled" : "No-show"}
@@ -310,7 +314,7 @@ export function DayTimeline({ bookings, dateStr, onEditBooking, onCreateAtSlot }
                 </div>
                 <div className="truncate">{booking.customer.name}</div>
                 <div className="truncate text-[11px] opacity-80">
-                  {booking.procedure.name}
+                  {procedureLabel(booking)}
                   {clipBottom && " ↓"}
                 </div>
               </button>

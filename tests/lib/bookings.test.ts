@@ -34,6 +34,37 @@ async function seedProcedure(ctx: GraphQLContext, name = "Manicure") {
   });
 }
 
+async function seedBooking(
+  ctx: GraphQLContext,
+  args: {
+    customerId: string;
+    procedureIds: string[];
+    startsAt: Date;
+    durationMinutes?: number;
+    status?: "SCHEDULED" | "COMPLETED" | "CANCELLED" | "NO_SHOW";
+  },
+) {
+  return prisma.$transaction(async (tx) => {
+    const booking = await tx.booking.create({
+      data: {
+        workspaceId: ctx.workspaceId,
+        customerId: args.customerId,
+        startsAt: args.startsAt,
+        durationMinutes: args.durationMinutes ?? 60,
+        status: args.status ?? "SCHEDULED",
+      },
+    });
+    await tx.bookingProcedure.createMany({
+      data: args.procedureIds.map((procedureId, position) => ({
+        bookingId: booking.id,
+        procedureId,
+        position,
+      })),
+    });
+    return booking;
+  });
+}
+
 describe("listBookings", () => {
   it("returns empty array when none exist", async () => {
     const ctx = await makeCtx();
@@ -47,23 +78,17 @@ describe("listBookings", () => {
     const customer = await seedCustomer(ctx, "Anna");
     const procedure = await seedProcedure(ctx, "Manicure");
 
-    await prisma.booking.create({
-      data: {
-        workspaceId: ctx.workspaceId,
-        customerId: customer.id,
-        procedureId: procedure.id,
-        startsAt: new Date("2026-04-27T11:00:00Z"),
-        durationMinutes: 60,
-      },
+    await seedBooking(ctx, {
+      customerId: customer.id,
+      procedureIds: [procedure.id],
+      startsAt: new Date("2026-04-27T11:00:00Z"),
+      durationMinutes: 60,
     });
-    await prisma.booking.create({
-      data: {
-        workspaceId: ctx.workspaceId,
-        customerId: customer.id,
-        procedureId: procedure.id,
-        startsAt: new Date("2026-04-27T09:00:00Z"),
-        durationMinutes: 30,
-      },
+    await seedBooking(ctx, {
+      customerId: customer.id,
+      procedureIds: [procedure.id],
+      startsAt: new Date("2026-04-27T09:00:00Z"),
+      durationMinutes: 30,
     });
 
     const rows = await listBookings(ctx, {
@@ -77,7 +102,7 @@ describe("listBookings", () => {
       "2026-04-27T11:00:00.000Z",
     ]);
     expect(rows[0]!.customer.name).toBe("Anna");
-    expect(rows[0]!.procedure.name).toBe("Manicure");
+    expect(rows[0]!.procedures[0]!.procedure.name).toBe("Manicure");
   });
 
   it("excludes bookings outside the window", async () => {
@@ -85,23 +110,17 @@ describe("listBookings", () => {
     const customer = await seedCustomer(ctx);
     const procedure = await seedProcedure(ctx);
 
-    await prisma.booking.create({
-      data: {
-        workspaceId: ctx.workspaceId,
-        customerId: customer.id,
-        procedureId: procedure.id,
-        startsAt: new Date("2026-04-26T11:00:00Z"),
-        durationMinutes: 60,
-      },
+    await seedBooking(ctx, {
+      customerId: customer.id,
+      procedureIds: [procedure.id],
+      startsAt: new Date("2026-04-26T11:00:00Z"),
+      durationMinutes: 60,
     });
-    await prisma.booking.create({
-      data: {
-        workspaceId: ctx.workspaceId,
-        customerId: customer.id,
-        procedureId: procedure.id,
-        startsAt: new Date("2026-04-28T09:00:00Z"),
-        durationMinutes: 60,
-      },
+    await seedBooking(ctx, {
+      customerId: customer.id,
+      procedureIds: [procedure.id],
+      startsAt: new Date("2026-04-28T09:00:00Z"),
+      durationMinutes: 60,
     });
 
     const rows = await listBookings(ctx, {
@@ -122,14 +141,11 @@ describe("listBookings", () => {
     const otherProcedure = await prisma.procedure.create({
       data: { workspaceId: other.workspaceId, name: "Theirs" },
     });
-    await prisma.booking.create({
-      data: {
-        workspaceId: other.workspaceId,
-        customerId: otherCustomer.id,
-        procedureId: otherProcedure.id,
-        startsAt: new Date("2026-04-27T10:00:00Z"),
-        durationMinutes: 60,
-      },
+    await seedBooking(other, {
+      customerId: otherCustomer.id,
+      procedureIds: [otherProcedure.id],
+      startsAt: new Date("2026-04-27T10:00:00Z"),
+      durationMinutes: 60,
     });
 
     const rows = await listBookings(ctx, {
@@ -148,7 +164,7 @@ describe("createBooking", () => {
 
     const result = await createBooking(ctx, {
       customerId: customer.id,
-      procedureId: procedure.id,
+      procedureIds: [procedure.id],
       startsAt: new Date("2026-04-27T10:00:00Z"),
       durationMinutes: 60,
       notes: "Bring color sample",
@@ -158,6 +174,30 @@ describe("createBooking", () => {
     expect(result.booking.status).toBe("SCHEDULED");
     expect(result.booking.notes).toBe("Bring color sample");
     expect(result.conflicts).toEqual([]);
+  });
+
+  it("creates ordered procedure rows and allows duplicate procedures", async () => {
+    const ctx = await makeCtx();
+    const customer = await seedCustomer(ctx);
+    const manicure = await seedProcedure(ctx, "Manicure");
+    const polish = await seedProcedure(ctx, "Polish");
+
+    const result = await createBooking(ctx, {
+      customerId: customer.id,
+      procedureIds: [manicure.id, polish.id, manicure.id],
+      startsAt: new Date("2026-04-27T10:00:00Z"),
+      durationMinutes: 90,
+    });
+
+    const rows = await prisma.bookingProcedure.findMany({
+      where: { bookingId: result.booking.id },
+      orderBy: { position: "asc" },
+    });
+    expect(rows.map((row) => row.procedureId)).toEqual([
+      manicure.id,
+      polish.id,
+      manicure.id,
+    ]);
   });
 
   it("throws NotFoundError when customer is from another workspace", async () => {
@@ -171,7 +211,7 @@ describe("createBooking", () => {
     await expect(
       createBooking(ctx, {
         customerId: foreignCustomer.id,
-        procedureId: procedure.id,
+        procedureIds: [procedure.id],
         startsAt: new Date("2026-04-27T10:00:00Z"),
         durationMinutes: 60,
       }),
@@ -189,11 +229,25 @@ describe("createBooking", () => {
     await expect(
       createBooking(ctx, {
         customerId: customer.id,
-        procedureId: foreignProcedure.id,
+        procedureIds: [foreignProcedure.id],
         startsAt: new Date("2026-04-27T10:00:00Z"),
         durationMinutes: 60,
       }),
     ).rejects.toBeInstanceOf(NotFoundError);
+  });
+
+  it("throws ValidationError when no procedures are provided", async () => {
+    const ctx = await makeCtx();
+    const customer = await seedCustomer(ctx);
+
+    await expect(
+      createBooking(ctx, {
+        customerId: customer.id,
+        procedureIds: [],
+        startsAt: new Date("2026-04-27T10:00:00Z"),
+        durationMinutes: 60,
+      }),
+    ).rejects.toBeInstanceOf(ValidationError);
   });
 
   it("throws ValidationError when durationMinutes is 0, negative, or > 1440", async () => {
@@ -202,7 +256,7 @@ describe("createBooking", () => {
     const procedure = await seedProcedure(ctx);
     const base = {
       customerId: customer.id,
-      procedureId: procedure.id,
+      procedureIds: [procedure.id],
       startsAt: new Date("2026-04-27T10:00:00Z"),
     };
     await expect(
@@ -223,7 +277,7 @@ describe("createBooking", () => {
     await expect(
       createBooking(ctx, {
         customerId: customer.id,
-        procedureId: procedure.id,
+        procedureIds: [procedure.id],
         startsAt: new Date("2026-04-27T10:00:00Z"),
         durationMinutes: 60,
         notes: "x".repeat(1001),
@@ -237,7 +291,7 @@ describe("createBooking", () => {
     const procedure = await seedProcedure(ctx);
     const result = await createBooking(ctx, {
       customerId: customer.id,
-      procedureId: procedure.id,
+      procedureIds: [procedure.id],
       startsAt: new Date("2026-04-27T10:00:00Z"),
       durationMinutes: 60,
       notes: "   ",
@@ -250,19 +304,16 @@ describe("createBooking", () => {
     const customer = await seedCustomer(ctx);
     const procedure = await seedProcedure(ctx);
 
-    await prisma.booking.create({
-      data: {
-        workspaceId: ctx.workspaceId,
-        customerId: customer.id,
-        procedureId: procedure.id,
-        startsAt: new Date("2026-04-27T10:00:00Z"),
-        durationMinutes: 60,
-      },
+    await seedBooking(ctx, {
+      customerId: customer.id,
+      procedureIds: [procedure.id],
+      startsAt: new Date("2026-04-27T10:00:00Z"),
+      durationMinutes: 60,
     });
 
     const result = await createBooking(ctx, {
       customerId: customer.id,
-      procedureId: procedure.id,
+      procedureIds: [procedure.id],
       startsAt: new Date("2026-04-27T10:30:00Z"),
       durationMinutes: 60,
     });
@@ -276,30 +327,24 @@ describe("createBooking", () => {
     const customer = await seedCustomer(ctx);
     const procedure = await seedProcedure(ctx);
 
-    await prisma.booking.create({
-      data: {
-        workspaceId: ctx.workspaceId,
-        customerId: customer.id,
-        procedureId: procedure.id,
-        startsAt: new Date("2026-04-27T10:00:00Z"),
-        durationMinutes: 60,
-        status: "CANCELLED",
-      },
+    await seedBooking(ctx, {
+      customerId: customer.id,
+      procedureIds: [procedure.id],
+      startsAt: new Date("2026-04-27T10:00:00Z"),
+      durationMinutes: 60,
+      status: "CANCELLED",
     });
-    await prisma.booking.create({
-      data: {
-        workspaceId: ctx.workspaceId,
-        customerId: customer.id,
-        procedureId: procedure.id,
-        startsAt: new Date("2026-04-27T10:30:00Z"),
-        durationMinutes: 60,
-        status: "NO_SHOW",
-      },
+    await seedBooking(ctx, {
+      customerId: customer.id,
+      procedureIds: [procedure.id],
+      startsAt: new Date("2026-04-27T10:30:00Z"),
+      durationMinutes: 60,
+      status: "NO_SHOW",
     });
 
     const result = await createBooking(ctx, {
       customerId: customer.id,
-      procedureId: procedure.id,
+      procedureIds: [procedure.id],
       startsAt: new Date("2026-04-27T10:15:00Z"),
       durationMinutes: 30,
     });
@@ -313,14 +358,11 @@ describe("updateBooking", () => {
     const ctx = await makeCtx();
     const customer = await seedCustomer(ctx);
     const procedure = await seedProcedure(ctx);
-    const booking = await prisma.booking.create({
-      data: {
-        workspaceId: ctx.workspaceId,
-        customerId: customer.id,
-        procedureId: procedure.id,
-        startsAt: new Date("2026-04-27T10:00:00Z"),
-        durationMinutes: 60,
-      },
+    const booking = await seedBooking(ctx, {
+      customerId: customer.id,
+      procedureIds: [procedure.id],
+      startsAt: new Date("2026-04-27T10:00:00Z"),
+      durationMinutes: 60,
     });
     const result = await updateBooking(ctx, booking.id, {
       durationMinutes: 90,
@@ -329,6 +371,32 @@ describe("updateBooking", () => {
     expect(result.booking.durationMinutes).toBe(90);
     expect(result.booking.status).toBe("COMPLETED");
     expect(result.booking.startsAt.toISOString()).toBe("2026-04-27T10:00:00.000Z");
+  });
+
+  it("replaces procedure rows on update and preserves duplicate order", async () => {
+    const ctx = await makeCtx();
+    const customer = await seedCustomer(ctx);
+    const manicure = await seedProcedure(ctx, "Manicure");
+    const polish = await seedProcedure(ctx, "Polish");
+    const booking = await seedBooking(ctx, {
+      customerId: customer.id,
+      procedureIds: [manicure.id],
+      startsAt: new Date("2026-04-27T10:00:00Z"),
+    });
+
+    await updateBooking(ctx, booking.id, {
+      procedureIds: [polish.id, manicure.id, polish.id],
+    });
+
+    const rows = await prisma.bookingProcedure.findMany({
+      where: { bookingId: booking.id },
+      orderBy: { position: "asc" },
+    });
+    expect(rows.map((row) => row.procedureId)).toEqual([
+      polish.id,
+      manicure.id,
+      polish.id,
+    ]);
   });
 
   it("throws NotFoundError for cross-workspace id", async () => {
@@ -340,14 +408,11 @@ describe("updateBooking", () => {
     const otherProcedure = await prisma.procedure.create({
       data: { workspaceId: other.workspaceId, name: "Theirs" },
     });
-    const foreign = await prisma.booking.create({
-      data: {
-        workspaceId: other.workspaceId,
-        customerId: otherCustomer.id,
-        procedureId: otherProcedure.id,
-        startsAt: new Date("2026-04-27T10:00:00Z"),
-        durationMinutes: 60,
-      },
+    const foreign = await seedBooking(other, {
+      customerId: otherCustomer.id,
+      procedureIds: [otherProcedure.id],
+      startsAt: new Date("2026-04-27T10:00:00Z"),
+      durationMinutes: 60,
     });
 
     await expect(
@@ -359,14 +424,11 @@ describe("updateBooking", () => {
     const ctx = await makeCtx();
     const customer = await seedCustomer(ctx);
     const procedure = await seedProcedure(ctx);
-    const booking = await prisma.booking.create({
-      data: {
-        workspaceId: ctx.workspaceId,
-        customerId: customer.id,
-        procedureId: procedure.id,
-        startsAt: new Date("2026-04-27T10:00:00Z"),
-        durationMinutes: 60,
-      },
+    const booking = await seedBooking(ctx, {
+      customerId: customer.id,
+      procedureIds: [procedure.id],
+      startsAt: new Date("2026-04-27T10:00:00Z"),
+      durationMinutes: 60,
     });
 
     const result = await updateBooking(ctx, booking.id, { durationMinutes: 90 });
@@ -379,14 +441,11 @@ describe("deleteBooking", () => {
     const ctx = await makeCtx();
     const customer = await seedCustomer(ctx);
     const procedure = await seedProcedure(ctx);
-    const booking = await prisma.booking.create({
-      data: {
-        workspaceId: ctx.workspaceId,
-        customerId: customer.id,
-        procedureId: procedure.id,
-        startsAt: new Date("2026-04-27T10:00:00Z"),
-        durationMinutes: 60,
-      },
+    const booking = await seedBooking(ctx, {
+      customerId: customer.id,
+      procedureIds: [procedure.id],
+      startsAt: new Date("2026-04-27T10:00:00Z"),
+      durationMinutes: 60,
     });
     expect(await deleteBooking(ctx, booking.id)).toBe(true);
     expect(await prisma.booking.count({ where: { id: booking.id } })).toBe(0);
@@ -401,14 +460,11 @@ describe("deleteBooking", () => {
     const otherProcedure = await prisma.procedure.create({
       data: { workspaceId: other.workspaceId, name: "Theirs" },
     });
-    const foreign = await prisma.booking.create({
-      data: {
-        workspaceId: other.workspaceId,
-        customerId: otherCustomer.id,
-        procedureId: otherProcedure.id,
-        startsAt: new Date("2026-04-27T10:00:00Z"),
-        durationMinutes: 60,
-      },
+    const foreign = await seedBooking(other, {
+      customerId: otherCustomer.id,
+      procedureIds: [otherProcedure.id],
+      startsAt: new Date("2026-04-27T10:00:00Z"),
+      durationMinutes: 60,
     });
     await expect(deleteBooking(ctx, foreign.id)).rejects.toBeInstanceOf(NotFoundError);
   });
@@ -420,14 +476,11 @@ describe("detectConflicts", () => {
     const customer = await seedCustomer(ctx);
     const procedure = await seedProcedure(ctx);
 
-    const a = await prisma.booking.create({
-      data: {
-        workspaceId: ctx.workspaceId,
-        customerId: customer.id,
-        procedureId: procedure.id,
-        startsAt: new Date("2026-04-27T10:00:00Z"),
-        durationMinutes: 60,
-      },
+    const a = await seedBooking(ctx, {
+      customerId: customer.id,
+      procedureIds: [procedure.id],
+      startsAt: new Date("2026-04-27T10:00:00Z"),
+      durationMinutes: 60,
     });
 
     const conflicts = await detectConflicts(ctx, {

@@ -10,12 +10,15 @@ test("master can manage a booking through its full lifecycle", async ({
   const email = `bookings-${Date.now()}@example.com`;
   const { workspaceId } = await signInAs(email, "Booking Test");
 
-  // Pre-seed one customer and one procedure
+  // Pre-seed one customer and two procedures
   await prisma.customer.create({
     data: { workspaceId, name: "Anna Existing" },
   });
   await prisma.procedure.create({
     data: { workspaceId, name: "Manicure" },
+  });
+  await prisma.procedure.create({
+    data: { workspaceId, name: "Polish" },
   });
 
   await page.goto("/calendar");
@@ -26,6 +29,8 @@ test("master can manage a booking through its full lifecycle", async ({
   await page.getByTestId("booking-add").click();
   await page.getByTestId("booking-customer-select").selectOption({ label: "Anna Existing" });
   await page.getByTestId("booking-procedure-select").selectOption({ label: "Manicure" });
+  await page.getByTestId("booking-procedure-add-row").click();
+  await page.getByTestId("booking-procedure-select-extra").selectOption({ label: "Polish" });
   const today = new Date();
   const ymd = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
   await page.getByTestId("booking-startsat").fill(`${ymd}T10:00`);
@@ -35,6 +40,7 @@ test("master can manage a booking through its full lifecycle", async ({
   await expect(
     page.getByTestId("booking-block").filter({ hasText: "Anna Existing" }),
   ).toBeVisible();
+  await expect(page.getByTestId("booking-block").filter({ hasText: "Manicure + Polish" })).toBeVisible();
 
   // 2. Add via empty-slot click + inline "+ New customer"
   // 12:00 - 08:00 = 240 min; 1px/min => 240px from top of timeline container
@@ -64,10 +70,13 @@ test("master can manage a booking through its full lifecycle", async ({
     .first()
     .click();
   await page.getByTestId("booking-status").selectOption("CANCELLED");
+  await page.getByTestId("booking-procedure-add-row").click();
+  await page.getByTestId("booking-procedure-select-extra").last().selectOption({ label: "Manicure" });
   await page.getByTestId("booking-save").click();
 
   // Cancelled bookings show in the banner above the timeline
   await expect(page.getByText(/Cancelled \/ No-show \(1\)/)).toBeVisible();
+  await expect(page.getByText("Manicure + Polish + Manicure")).toBeVisible();
 
   // 4. Click the cancelled banner entry → Delete with confirmation
   await page.getByTestId("booking-block").filter({ hasText: "Anna Existing" }).click();

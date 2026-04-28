@@ -43,7 +43,7 @@ model Procedure {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  bookings    Booking[]
+  bookingProcedures BookingProcedure[]
 
   @@index([workspaceId])
 }
@@ -90,7 +90,6 @@ model Booking {
   id              String        @id @default(cuid())
   workspaceId     String
   customerId      String
-  procedureId     String
   startsAt        DateTime
   durationMinutes Int
   status          BookingStatus @default(SCHEDULED)
@@ -100,10 +99,22 @@ model Booking {
 
   workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   customer  Customer  @relation(fields: [customerId],  references: [id], onDelete: Restrict)
-  procedure Procedure @relation(fields: [procedureId], references: [id], onDelete: Restrict)
+  procedures BookingProcedure[]
 
   @@index([workspaceId, startsAt])
   @@index([customerId])
+}
+
+model BookingProcedure {
+  id          String @id @default(cuid())
+  bookingId   String
+  procedureId String
+  position    Int
+
+  booking   Booking   @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  procedure Procedure @relation(fields: [procedureId], references: [id], onDelete: Restrict)
+
+  @@unique([bookingId, position])
   @@index([procedureId])
 }
 

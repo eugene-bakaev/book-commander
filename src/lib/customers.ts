@@ -150,7 +150,11 @@ export async function getCustomerStats(
           workspaceId: ctx.workspaceId,
           status: "COMPLETED",
         },
-        select: { procedure: { select: { price: true } } },
+        select: {
+          procedures: {
+            select: { procedure: { select: { price: true } } },
+          },
+        },
       }),
     ]);
 
@@ -166,10 +170,14 @@ export async function getCustomerStats(
     else if (row.status === "CANCELLED") cancelledBookings = n;
   }
 
-  const totalSpent = completedRows.reduce(
-    (sum, r) => sum + (r.procedure.price != null ? r.procedure.price.toNumber() : 0),
-    0,
-  );
+  const totalSpent = completedRows.reduce((sum, booking) => {
+    return sum + booking.procedures.reduce(
+      (bookingSum, row) =>
+        bookingSum +
+        (row.procedure.price != null ? row.procedure.price.toNumber() : 0),
+      0,
+    );
+  }, 0);
 
   return {
     totalBookings,
@@ -197,7 +205,14 @@ export async function listCustomerUpcomingBookings(
     orderBy: { startsAt: "asc" },
     include: {
       customer: { select: { id: true, name: true } },
-      procedure: { select: { id: true, name: true, price: true } },
+      procedures: {
+        orderBy: { position: "asc" },
+        select: {
+          id: true,
+          position: true,
+          procedure: { select: { id: true, name: true, price: true } },
+        },
+      },
     },
   });
 }
@@ -218,7 +233,14 @@ export async function listCustomerPastBookings(
     take: args.take,
     include: {
       customer: { select: { id: true, name: true } },
-      procedure: { select: { id: true, name: true, price: true } },
+      procedures: {
+        orderBy: { position: "asc" },
+        select: {
+          id: true,
+          position: true,
+          procedure: { select: { id: true, name: true, price: true } },
+        },
+      },
     },
   });
 }

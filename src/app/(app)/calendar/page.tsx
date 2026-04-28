@@ -15,7 +15,7 @@ type BookingItem = {
   status: "SCHEDULED" | "COMPLETED" | "CANCELLED" | "NO_SHOW";
   notes: string | null;
   customer: { id: string; name: string };
-  procedure: { id: string; name: string };
+  procedures: { id: string; name: string }[];
 };
 
 type CustomerItem = { id: string; name: string };
@@ -39,7 +39,7 @@ const CALENDAR_QUERY = /* GraphQL */ `
         id
         name
       }
-      procedure {
+      procedures {
         id
         name
       }

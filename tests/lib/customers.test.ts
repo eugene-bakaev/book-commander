@@ -216,15 +216,7 @@ describe("deleteCustomer", () => {
     const proc = await prisma.procedure.create({
       data: { workspaceId: ctx.workspaceId, name: "Mani" },
     });
-    await prisma.booking.create({
-      data: {
-        workspaceId: ctx.workspaceId,
-        customerId: c.id,
-        procedureId: proc.id,
-        startsAt: new Date("2026-04-27T10:00:00Z"),
-        durationMinutes: 60,
-      },
-    });
+    await makeBooking(ctx, c.id, proc.id, new Date("2026-04-27T10:00:00Z"));
 
     await expect(deleteCustomer(ctx, c.id)).rejects.toBeInstanceOf(ValidationError);
     await expect(deleteCustomer(ctx, c.id)).rejects.toThrow(
@@ -268,15 +260,20 @@ async function makeBooking(
   startsAt: Date,
   status: "SCHEDULED" | "COMPLETED" | "CANCELLED" | "NO_SHOW" = "SCHEDULED",
 ) {
-  return prisma.booking.create({
-    data: {
-      workspaceId: ctx.workspaceId,
-      customerId,
-      procedureId,
-      startsAt,
-      durationMinutes: 60,
-      status,
-    },
+  return prisma.$transaction(async (tx) => {
+    const booking = await tx.booking.create({
+      data: {
+        workspaceId: ctx.workspaceId,
+        customerId,
+        startsAt,
+        durationMinutes: 60,
+        status,
+      },
+    });
+    await tx.bookingProcedure.create({
+      data: { bookingId: booking.id, procedureId, position: 0 },
+    });
+    return booking;
   });
 }
 
@@ -415,7 +412,20 @@ describe("getCustomerStats", () => {
       data: { workspaceId: ctx.workspaceId, name: "Free" },
     });
     const past = new Date(Date.now() - 24 * 60 * 60 * 1000);
-    await makeBooking(ctx, c.id, procA.id, past, "COMPLETED");
+    const duplicateProcedureBooking = await makeBooking(
+      ctx,
+      c.id,
+      procA.id,
+      past,
+      "COMPLETED",
+    );
+    await prisma.bookingProcedure.create({
+      data: {
+        bookingId: duplicateProcedureBooking.id,
+        procedureId: procA.id,
+        position: 1,
+      },
+    });
     await makeBooking(ctx, c.id, procB.id, past, "COMPLETED");
     await makeBooking(ctx, c.id, procFree.id, past, "COMPLETED");
     // SCHEDULED & CANCELLED should NOT contribute
@@ -423,7 +433,7 @@ describe("getCustomerStats", () => {
     await makeBooking(ctx, c.id, procA.id, new Date(Date.now() + 86400000), "SCHEDULED");
 
     const stats = await getCustomerStats(ctx, c.id);
-    expect(stats.totalSpent).toBe(75.5);
+    expect(stats.totalSpent).toBe(105.5);
   });
 });
 

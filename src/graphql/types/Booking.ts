@@ -16,11 +16,14 @@ BookingCustomerSummaryRef.implement({
   }),
 });
 
-const BookingProcedureSummaryRef = builder.objectRef<{
+type ProcedureSummary = {
   id: string;
   name: string;
   price: Decimal | null;
-}>("BookingProcedureSummary");
+};
+
+const BookingProcedureSummaryRef =
+  builder.objectRef<ProcedureSummary>("BookingProcedureSummary");
 BookingProcedureSummaryRef.implement({
   fields: (t) => ({
     id: t.exposeID("id"),
@@ -51,9 +54,9 @@ BookingRef.implement({
       type: BookingCustomerSummaryRef,
       resolve: (b) => b.customer,
     }),
-    procedure: t.field({
-      type: BookingProcedureSummaryRef,
-      resolve: (b) => b.procedure,
+    procedures: t.field({
+      type: [BookingProcedureSummaryRef],
+      resolve: (b) => b.procedures.map((row) => row.procedure),
     }),
   }),
 });

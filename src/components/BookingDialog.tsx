@@ -59,6 +59,11 @@ type Props = {
   ) => Promise<ProcedureActionResult>;
 };
 
+type ProcedureRow = {
+  key: string;
+  procedureId: string;
+};
+
 function toDatetimeLocalValue(iso: string): string {
   const d = new Date(iso);
   const pad = (n: number) => String(n).padStart(2, "0");
@@ -71,6 +76,14 @@ function defaultDatetimeLocal(): string {
   const d = new Date();
   d.setMinutes(Math.ceil(d.getMinutes() / 15) * 15, 0, 0);
   return toDatetimeLocalValue(d.toISOString());
+}
+
+function initialProcedureRows(booking: BookingRow | null): ProcedureRow[] {
+  const rows = booking?.procedures.map((procedure, index) => ({
+    key: `${booking.id}-${index}`,
+    procedureId: procedure.id,
+  }));
+  return rows && rows.length > 0 ? rows : [{ key: "new-0", procedureId: "" }];
 }
 
 export function BookingDialog({
@@ -96,6 +109,9 @@ export function BookingDialog({
     useState(0);
   const [showNewCustomer, setShowNewCustomer] = useState(false);
   const [showNewProcedure, setShowNewProcedure] = useState(false);
+  const [procedureRows, setProcedureRows] = useState<ProcedureRow[]>(() =>
+    initialProcedureRows(booking),
+  );
 
   const startsAtValue = useMemo(() => {
     if (booking) return toDatetimeLocalValue(booking.startsAt);
@@ -126,12 +142,33 @@ export function BookingDialog({
         setShowNewCustomer(false);
         setShowNewProcedure(false);
         setConfirmedConflictsTimestamp(0);
+        setProcedureRows(initialProcedureRows(booking));
         formRef.current?.reset();
       }
       onOpenChange(next);
     },
-    [onOpenChange],
+    [booking, onOpenChange],
   );
+
+  function addProcedureRow() {
+    setProcedureRows((rows) => [
+      ...rows,
+      { key: `new-${Date.now()}-${rows.length}`, procedureId: "" },
+    ]);
+  }
+
+  function updateProcedureRow(key: string, procedureId: string) {
+    setProcedureRows((rows) =>
+      rows.map((row) => (row.key === key ? { ...row, procedureId } : row)),
+    );
+  }
+
+  function removeProcedureRow(key: string) {
+    setProcedureRows((rows) => {
+      const next = rows.filter((row) => row.key !== key);
+      return next.length > 0 ? next : [{ key: `new-${Date.now()}`, procedureId: "" }];
+    });
+  }
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -196,37 +233,67 @@ export function BookingDialog({
             )}
           </div>
 
-          {/* Procedure select */}
+          {/* Procedure repeat rows */}
           <div className="space-y-1.5">
-            <Label htmlFor="bk-procedure">Procedure</Label>
+            <Label>Procedures</Label>
             {!showNewProcedure ? (
-              <div className="flex gap-2">
-                <select
-                  id="bk-procedure"
-                  name="procedureId"
-                  required
-                  defaultValue={booking?.procedure.id ?? ""}
-                  data-testid="booking-procedure-select"
-                  className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs"
-                >
-                  <option value="" disabled>
-                    Choose a procedure&hellip;
-                  </option>
-                  {procedures.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.name}
-                    </option>
-                  ))}
-                </select>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setShowNewProcedure(true)}
-                  data-testid="booking-new-procedure-toggle"
-                >
-                  + New
-                </Button>
+              <div className="space-y-2">
+                {procedureRows.map((row, index) => (
+                  <div key={row.key} className="flex gap-2">
+                    <select
+                      name="procedureIds"
+                      required
+                      value={row.procedureId}
+                      onChange={(e) => updateProcedureRow(row.key, e.target.value)}
+                      data-testid={
+                        index === 0
+                          ? "booking-procedure-select"
+                          : "booking-procedure-select-extra"
+                      }
+                      aria-label={`Procedure ${index + 1}`}
+                      className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs"
+                    >
+                      <option value="" disabled>
+                        Choose a procedure&hellip;
+                      </option>
+                      {procedures.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.name}
+                        </option>
+                      ))}
+                    </select>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => removeProcedureRow(row.key)}
+                      disabled={procedureRows.length === 1}
+                      data-testid="booking-procedure-remove-row"
+                    >
+                      Remove
+                    </Button>
+                  </div>
+                ))}
+                <div className="flex gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={addProcedureRow}
+                    data-testid="booking-procedure-add-row"
+                  >
+                    + Add procedure
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setShowNewProcedure(true)}
+                    data-testid="booking-new-procedure-toggle"
+                  >
+                    + New
+                  </Button>
+                </div>
               </div>
             ) : (
               <InlineCreatePanel

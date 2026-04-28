@@ -36,13 +36,22 @@ function parseStatus(raw: FormDataEntryValue | null): BookingStatus | undefined 
   throw new ValidationError("Invalid status");
 }
 
+function parseProcedureIds(formData: FormData): string[] {
+  const ids = formData
+    .getAll("procedureIds")
+    .map((value) => String(value).trim())
+    .filter(Boolean);
+  if (ids.length === 0) throw new ValidationError("At least one procedure is required");
+  return ids;
+}
+
 export async function createBookingAction(
   _prev: ActionResult | null,
   formData: FormData,
 ): Promise<ActionResult> {
   try {
     const customerId = parseRequiredString(formData.get("customerId"), "Customer");
-    const procedureId = parseRequiredString(formData.get("procedureId"), "Procedure");
+    const procedureIds = parseProcedureIds(formData);
     const startsAt = parseRequiredDate(formData.get("startsAt"), "Start time");
     const durationMinutes = parseRequiredInt(formData.get("durationMinutes"), "Duration");
     const notes = String(formData.get("notes") ?? "");
@@ -50,7 +59,7 @@ export async function createBookingAction(
 
     const { conflicts } = await createBooking(await getActionContext(), {
       customerId,
-      procedureId,
+      procedureIds,
       startsAt,
       durationMinutes,
       notes,
@@ -77,7 +86,7 @@ export async function updateBookingAction(
   try {
     const id = parseRequiredString(formData.get("id"), "Booking id");
     const customerId = parseRequiredString(formData.get("customerId"), "Customer");
-    const procedureId = parseRequiredString(formData.get("procedureId"), "Procedure");
+    const procedureIds = parseProcedureIds(formData);
     const startsAt = parseRequiredDate(formData.get("startsAt"), "Start time");
     const durationMinutes = parseRequiredInt(formData.get("durationMinutes"), "Duration");
     const notes = String(formData.get("notes") ?? "");
@@ -85,7 +94,7 @@ export async function updateBookingAction(
 
     const { conflicts } = await updateBooking(await getActionContext(), id, {
       customerId,
-      procedureId,
+      procedureIds,
       startsAt,
       durationMinutes,
       notes,

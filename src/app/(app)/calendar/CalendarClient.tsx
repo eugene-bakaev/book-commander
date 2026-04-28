@@ -22,7 +22,7 @@ export type BookingRow = {
   status: Status;
   notes: string | null;
   customer: { id: string; name: string };
-  procedure: { id: string; name: string };
+  procedures: { id: string; name: string }[];
 };
 
 type Props = {
@@ -190,7 +190,7 @@ export function CalendarClient({
       </div>
 
       <BookingDialog
-        key={editing?.id ?? "new"}
+        key={`${editing?.id ?? "new"}-${dialogOpen ? "open" : "closed"}`}
         open={dialogOpen}
         onOpenChange={handleOpenChange}
         booking={editing}

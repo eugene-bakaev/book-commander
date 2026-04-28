@@ -30,7 +30,7 @@ const QUERY = /* GraphQL */ `
         id
         name
       }
-      procedure {
+      procedures {
         id
         name
       }
@@ -68,24 +68,35 @@ describe("bookings query", () => {
     const proc = await prisma.procedure.create({
       data: { workspaceId: wsId, name: "Manicure" },
     });
+    const polish = await prisma.procedure.create({
+      data: { workspaceId: wsId, name: "Polish" },
+    });
 
-    await prisma.booking.create({
+    const later = await prisma.booking.create({
       data: {
         workspaceId: wsId,
         customerId: cust.id,
-        procedureId: proc.id,
         startsAt: new Date("2026-04-27T11:00:00Z"),
         durationMinutes: 60,
       },
     });
-    await prisma.booking.create({
+    await prisma.bookingProcedure.createMany({
+      data: [
+        { bookingId: later.id, procedureId: proc.id, position: 0 },
+        { bookingId: later.id, procedureId: polish.id, position: 1 },
+        { bookingId: later.id, procedureId: proc.id, position: 2 },
+      ],
+    });
+    const earlier = await prisma.booking.create({
       data: {
         workspaceId: wsId,
         customerId: cust.id,
-        procedureId: proc.id,
         startsAt: new Date("2026-04-27T09:00:00Z"),
         durationMinutes: 30,
       },
+    });
+    await prisma.bookingProcedure.create({
+      data: { bookingId: earlier.id, procedureId: proc.id, position: 0 },
     });
 
     // Other workspace booking that must NOT be returned
@@ -97,14 +108,16 @@ describe("bookings query", () => {
     const otherProc = await prisma.procedure.create({
       data: { workspaceId: otherWs, name: "Foreign" },
     });
-    await prisma.booking.create({
+    const otherBooking = await prisma.booking.create({
       data: {
         workspaceId: otherWs,
         customerId: otherCust.id,
-        procedureId: otherProc.id,
         startsAt: new Date("2026-04-27T10:00:00Z"),
         durationMinutes: 60,
       },
+    });
+    await prisma.bookingProcedure.create({
+      data: { bookingId: otherBooking.id, procedureId: otherProc.id, position: 0 },
     });
 
     const body = await querySchema(
@@ -120,7 +133,7 @@ describe("bookings query", () => {
     const bookings = (body.data as Record<string, unknown>)["bookings"] as Array<{
       startsAt: string;
       customer: { name: string };
-      procedure: { name: string };
+      procedures: { name: string }[];
     }>;
     expect(bookings).toHaveLength(2);
     expect(bookings.map((b) => b.startsAt)).toEqual([
@@ -128,6 +141,11 @@ describe("bookings query", () => {
       "2026-04-27T11:00:00.000Z",
     ]);
     expect(bookings[0]!.customer.name).toBe("Anna");
-    expect(bookings[0]!.procedure.name).toBe("Manicure");
+    expect(bookings[0]!.procedures.map((p) => p.name)).toEqual(["Manicure"]);
+    expect(bookings[1]!.procedures.map((p) => p.name)).toEqual([
+      "Manicure",
+      "Polish",
+      "Manicure",
+    ]);
   });
 });

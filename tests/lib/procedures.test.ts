@@ -147,13 +147,19 @@ describe("deleteProcedure", () => {
     const cust = await prisma.customer.create({
       data: { workspaceId: ctx.workspaceId, name: "Anna" },
     });
-    await prisma.booking.create({
+    const booking = await prisma.booking.create({
       data: {
         workspaceId: ctx.workspaceId,
         customerId: cust.id,
-        procedureId: p.id,
         startsAt: new Date("2026-04-27T10:00:00Z"),
         durationMinutes: 60,
+      },
+    });
+    await prisma.bookingProcedure.create({
+      data: {
+        bookingId: booking.id,
+        procedureId: p.id,
+        position: 0,
       },
     });
 
