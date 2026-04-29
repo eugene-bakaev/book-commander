@@ -3,7 +3,7 @@ import { afterAll, beforeAll, beforeEach } from "vitest";
 import { prisma } from "@/lib/prisma";
 
 beforeAll(() => {
-  execSync("pnpm dotenv -e .env.test -- prisma migrate deploy", { stdio: "inherit" });
+  execSync("pnpm dotenv -e .env.test -- prisma migrate deploy", { stdio: "pipe" });
 });
 
 beforeEach(async () => {

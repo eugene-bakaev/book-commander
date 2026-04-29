@@ -8,7 +8,7 @@ export default defineConfig({
     pool: "forks",
     fileParallelism: false,
     passWithNoTests: true,
-    exclude: ["node_modules/**", "e2e/**"],
+    exclude: ["node_modules/**", "e2e/**", ".worktrees/**", ".pnpm-store/**"],
   },
   resolve: {
     alias: { "@": path.resolve(__dirname, "./src") },
