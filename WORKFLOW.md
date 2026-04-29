@@ -37,12 +37,12 @@ the avatar menu, and see "<FirstName>'s workspace" in the header.
 
 | Command | Purpose |
 |---|---|
-| `pnpm dev` | Next dev server on port 3000 |
+| `pnpm dev` | Next dev server (port 3000) |
 | `pnpm typecheck` | `tsc --noEmit` (TypeScript strict) |
 | `pnpm lint` | ESLint with Next.js + TS configs |
 | `pnpm test` | Vitest; boots the test Postgres via Docker first |
 | `pnpm test:watch` | Vitest in watch mode |
-| `pnpm e2e` | Playwright; spins up `next dev` on port 3001 |
+| `pnpm e2e` | Playwright; spins up its own `next dev` on 3000 — stop `pnpm dev` first |
 | `pnpm e2e:ui` | Playwright UI mode (interactive) |
 | `pnpm build` | `next build` |
 | `pnpm prisma:migrate` | `prisma migrate dev --name <…>` against `.env.local` |

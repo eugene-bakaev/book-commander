@@ -27,7 +27,7 @@ jobs:
       DATABASE_URL: postgresql://bc:bc@localhost:5433/book_commander_test
       DIRECT_URL: postgresql://bc:bc@localhost:5433/book_commander_test
       AUTH_SECRET: test-secret-not-used-for-real
-      AUTH_URL: http://localhost:3001
+      AUTH_URL: http://localhost:3000
       NODE_ENV: test
 
     steps:

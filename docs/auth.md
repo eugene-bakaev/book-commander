@@ -175,9 +175,6 @@ These are easy to regress; the code already handles them:
 - **`AUTH_URL` must match the deployed host** (no trailing slash). The
   Google Cloud Console redirect URI must match
   `<AUTH_URL>/api/auth/callback/google` exactly.
-- **In CI/E2E**, `AUTH_URL=http://localhost:3001` so the dev server
-  spawned by Playwright can complete callbacks. Don't hardcode 3000 in
-  test fixtures.
 
 ## Cross-references
 

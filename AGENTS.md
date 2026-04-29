@@ -237,9 +237,6 @@ These are baked into the current code but easy to regress:
   *without* a `version:` field so it picks up `packageManager` from
   `package.json`. Don't hardcode a pnpm version in the workflow — when
   local pnpm bumps, CI will silently skew otherwise.
-- **Test server runs on port 3001** (set via `AUTH_URL` in CI and the
-  Playwright `webServer.command`). Don't hardcode `localhost:3000` in test
-  setup.
 
 ## Working in this repo
 

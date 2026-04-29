@@ -7,8 +7,8 @@ Deploy pipeline, environments, env vars, CI.
 | Environment | Database | Host | Notes |
 |---|---|---|---|
 | Local dev | Docker Postgres on port 5432 (`docker-compose.dev.yml`, persistent volume) | `next dev` on 3000 | `.env.local` |
-| Local test | Docker Postgres on port 5433 (`docker-compose.test.yml`, tmpfs) | `next dev` on 3001 (Playwright), or none (Vitest) | `.env.test` |
-| CI | Postgres-as-service on port 5433 | `next dev` on 3001 (Playwright job) | env vars set in workflow |
+| Local test | Docker Postgres on port 5433 (`docker-compose.test.yml`, tmpfs) | `next dev` on 3000 (Playwright), or none (Vitest) | `.env.test` |
+| CI | Postgres-as-service on port 5433 | `next dev` on 3000 (Playwright job) | env vars set in workflow |
 | Production | Neon, branch `main` | Vercel | env vars in Vercel dashboard |
 
 Optionally a Neon `dev` branch can back local development if you'd
@@ -24,7 +24,7 @@ keeps reset/wipe trivial.
 | `DATABASE_URL` | Postgres connection string (pooled in prod) |
 | `DIRECT_URL` | Direct Postgres connection string (for migrations) |
 | `AUTH_SECRET` | Auth.js signing secret (`openssl rand -base64 32`) |
-| `AUTH_URL` | Base URL of the app (`http://localhost:3000` dev, `:3001` test, the Vercel host in prod) |
+| `AUTH_URL` | Base URL of the app (`http://localhost:3000` for local + tests, the Vercel host in prod) |
 | `GOOGLE_CLIENT_ID` | Google OAuth client ID |
 | `GOOGLE_CLIENT_SECRET` | Google OAuth client secret |
 
@@ -39,13 +39,13 @@ the real values.
 DATABASE_URL=postgresql://bc:bc@localhost:5433/book_commander_test
 DIRECT_URL=postgresql://bc:bc@localhost:5433/book_commander_test
 AUTH_SECRET=test-secret-not-used-for-real
-AUTH_URL=http://localhost:3001
+AUTH_URL=http://localhost:3000
 NODE_ENV=test
 ```
 
-Note `AUTH_URL=http://localhost:3001` — the Playwright `webServer`
-config runs `next dev --port 3001` so the local dev server (port 3000)
-can keep running uninterrupted.
+Both `pnpm dev` and Playwright's `webServer` bind port 3000 — stop
+`pnpm dev` before running `pnpm e2e`. The DBs differ (5432 vs 5433), so
+the only collision is the HTTP port itself.
 
 ## Deploy pipeline
 

@@ -216,8 +216,9 @@ export async function serverGraphQLClient(): Promise<GraphQLClient> {
 
 Notes:
 
-- The base URL is built from the **incoming request host** so dev/test
-  servers running on different ports (3000, 3001) Just Work.
+- The base URL is built from the **incoming request host** so the dev
+  server's chosen port Just Works (e.g., when running with a custom
+  `--port` flag).
 - The incoming `cookie` header is forwarded so `auth()` finds the
   session on the GraphQL handler side.
 

@@ -227,8 +227,8 @@ Two layers, both hitting real Postgres:
   order before each test, then `prisma migrate deploy`s once at
   `beforeAll`.
 - **Playwright (`e2e/`)** runs full-stack tests against `pnpm dev`
-  (started by the Playwright `webServer` config) on **port 3001**, using
-  the same hermetic test DB. Auth bypasses Google entirely:
+  (started by the Playwright `webServer` config), using the same
+  hermetic test DB. Auth bypasses Google entirely:
   `e2e/fixtures.ts` provisions a User + Workspace and inserts a `Session`
   row, then sets the `authjs.session-token` cookie. The app's auth code is
   unchanged — `auth()` looks up the session like in production.

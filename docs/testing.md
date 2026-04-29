@@ -90,10 +90,10 @@ pnpm test:ci                               # CI mode (no docker compose)
 ```ts
 export default defineConfig({
   testDir: "./e2e",
-  use: { baseURL: "http://localhost:3001", viewport: { width: 390, height: 844 } },
+  use: { baseURL: "http://localhost:3000", viewport: { width: 390, height: 844 } },
   webServer: {
-    command: "dotenv -e .env.test -- next dev --port 3001",
-    port: 3001,
+    command: "dotenv -e .env.test -- next dev --port 3000",
+    port: 3000,
     timeout: 120_000,
   },
   // …
@@ -102,9 +102,10 @@ export default defineConfig({
 
 - **Mobile-sized viewport** (390×844, iPhone 14-ish) by default — the
   app is mobile-first.
-- **Port 3001** for the dev server (so it doesn't collide with a `pnpm
-  dev` running locally on 3000). `AUTH_URL=http://localhost:3001` in
-  `.env.test`.
+- **Single port (3000)** for both `pnpm dev` and the Playwright
+  `webServer`. Stop `pnpm dev` before running `pnpm e2e`; they bind the
+  same port. The DBs differ (5432 vs 5433), so the only collision is
+  HTTP.
 
 ### Auth bypass
 
