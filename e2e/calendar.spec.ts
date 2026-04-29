@@ -121,3 +121,30 @@ test("master can manage a booking through its full lifecycle", async ({
   // Both Walk-in blocks visible, side-by-side
   await expect(page.getByTestId("booking-block").filter({ hasText: "Walk-in" })).toHaveCount(2);
 });
+
+test("calendar keeps the closing hour tick inside the desktop timeline frame", async ({
+  page,
+  signInAs,
+}) => {
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await signInAs(`calendar-desktop-${Date.now()}@example.com`, "Calendar Desktop");
+
+  await page.goto("/calendar");
+  await expect(page.getByRole("heading", { name: "Calendar" })).toBeVisible();
+
+  const timeline = page.getByTestId("timeline-empty");
+  await timeline.waitFor({ state: "visible" });
+  const box = await timeline.boundingBox();
+  if (!box) throw new Error("timeline not visible");
+
+  const closingTick = timeline.getByText("22:00");
+  await expect(closingTick).toBeVisible();
+  const closingTickBox = await closingTick.boundingBox();
+  if (!closingTickBox) throw new Error("closing tick not visible");
+
+  expect(box.height).toBeLessThan(1020);
+  expect(closingTickBox.y).toBeGreaterThanOrEqual(box.y);
+  expect(closingTickBox.y + closingTickBox.height).toBeLessThanOrEqual(
+    box.y + box.height,
+  );
+});

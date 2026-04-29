@@ -8,13 +8,8 @@ const TIMELINE_END_HOUR = 22;
 const HOURS = TIMELINE_END_HOUR - TIMELINE_START_HOUR; // 14
 const PX_PER_MIN_MOBILE = 1;
 const PX_PER_MIN_DESKTOP = 1.2;
-const TICK_LABEL_BOTTOM_ALLOWANCE = 24;
-const TIMELINE_GRID_HEIGHT_MOBILE = HOURS * 60 * PX_PER_MIN_MOBILE; // 840
-const TIMELINE_GRID_HEIGHT_DESKTOP = HOURS * 60 * PX_PER_MIN_DESKTOP; // 1008
-const TIMELINE_HEIGHT_MOBILE =
-  TIMELINE_GRID_HEIGHT_MOBILE + TICK_LABEL_BOTTOM_ALLOWANCE;
-const TIMELINE_HEIGHT_DESKTOP =
-  TIMELINE_GRID_HEIGHT_DESKTOP + TICK_LABEL_BOTTOM_ALLOWANCE;
+const TIMELINE_HEIGHT_MOBILE = HOURS * 60 * PX_PER_MIN_MOBILE; // 840
+const TIMELINE_HEIGHT_DESKTOP = HOURS * 60 * PX_PER_MIN_DESKTOP; // 1008
 
 type Props = {
   bookings: BookingRow[];
@@ -275,16 +270,24 @@ export function DayTimeline({ bookings, dateStr, onEditBooking, onCreateAtSlot }
           {Array.from({ length: HOURS + 1 }).map((_, i) => {
             const hour = TIMELINE_START_HOUR + i;
             const topMobile = i * 60 * PX_PER_MIN_MOBILE;
+            const isClosingTick = i === HOURS;
             return (
               <div
                 key={hour}
-                className="absolute left-0 right-0 flex items-start"
+                className="absolute left-0 right-0"
                 style={{ top: `${topMobile}px` }}
               >
-                <div className="w-12 shrink-0 pr-2 text-right text-xs text-muted-foreground md:w-14">
+                <div
+                  className="absolute left-0 w-12 pr-2 text-right text-xs text-muted-foreground md:w-14"
+                  style={
+                    isClosingTick
+                      ? { transform: "translateY(calc(-100% - 2px))" }
+                      : undefined
+                  }
+                >
                   {String(hour).padStart(2, "0")}:00
                 </div>
-                <div className="flex-1 border-t border-muted" />
+                <div className="ml-12 border-t border-muted md:ml-14" />
               </div>
             );
           })}
