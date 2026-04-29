@@ -178,11 +178,8 @@ export default async function DashboardPage() {
       </div>
 
       <div>
-        <div className="mb-3 flex items-center justify-between">
+        <div className="mb-3">
           <h2 className="font-medium">Past bookings</h2>
-          <Link href="/calendar" className="text-sm text-muted-foreground hover:underline">
-            View calendar →
-          </Link>
         </div>
 
         {pastBookings.length === 0 ? (
