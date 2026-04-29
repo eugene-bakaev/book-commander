@@ -48,6 +48,14 @@ test("master can manage a booking through its full lifecycle", async ({
   await timeline.waitFor({ state: "visible" });
   const box = await timeline.boundingBox();
   if (!box) throw new Error("timeline not visible");
+  const closingTick = timeline.getByText("22:00");
+  await expect(closingTick).toBeVisible();
+  const closingTickBox = await closingTick.boundingBox();
+  if (!closingTickBox) throw new Error("closing tick not visible");
+  expect(closingTickBox.y).toBeGreaterThanOrEqual(box.y);
+  expect(closingTickBox.y + closingTickBox.height).toBeLessThanOrEqual(
+    box.y + box.height,
+  );
   await page.mouse.click(box.x + box.width / 2, box.y + 240);
 
   // Dialog opens; use inline "+ New customer"

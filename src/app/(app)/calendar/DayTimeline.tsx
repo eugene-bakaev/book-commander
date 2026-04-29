@@ -8,8 +8,13 @@ const TIMELINE_END_HOUR = 22;
 const HOURS = TIMELINE_END_HOUR - TIMELINE_START_HOUR; // 14
 const PX_PER_MIN_MOBILE = 1;
 const PX_PER_MIN_DESKTOP = 1.2;
-const TIMELINE_HEIGHT_MOBILE = HOURS * 60 * PX_PER_MIN_MOBILE; // 840
-const TIMELINE_HEIGHT_DESKTOP = HOURS * 60 * PX_PER_MIN_DESKTOP; // 1008
+const TICK_LABEL_BOTTOM_ALLOWANCE = 24;
+const TIMELINE_GRID_HEIGHT_MOBILE = HOURS * 60 * PX_PER_MIN_MOBILE; // 840
+const TIMELINE_GRID_HEIGHT_DESKTOP = HOURS * 60 * PX_PER_MIN_DESKTOP; // 1008
+const TIMELINE_HEIGHT_MOBILE =
+  TIMELINE_GRID_HEIGHT_MOBILE + TICK_LABEL_BOTTOM_ALLOWANCE;
+const TIMELINE_HEIGHT_DESKTOP =
+  TIMELINE_GRID_HEIGHT_DESKTOP + TICK_LABEL_BOTTOM_ALLOWANCE;
 
 type Props = {
   bookings: BookingRow[];
@@ -252,6 +257,7 @@ export function DayTimeline({ bookings, dateStr, onEditBooking, onCreateAtSlot }
       <div
         ref={containerRef}
         onClick={onTimelineClick}
+        data-timeline-frame
         data-testid="timeline-empty"
         role="button"
         tabIndex={0}
@@ -262,7 +268,7 @@ export function DayTimeline({ bookings, dateStr, onEditBooking, onCreateAtSlot }
       >
         <style>{`
           @media (min-width: 768px) {
-            [data-day-timeline] { height: ${TIMELINE_HEIGHT_DESKTOP}px !important; }
+            [data-timeline-frame] { height: ${TIMELINE_HEIGHT_DESKTOP}px !important; }
           }
         `}</style>
         <div data-day-timeline className="absolute inset-0">
