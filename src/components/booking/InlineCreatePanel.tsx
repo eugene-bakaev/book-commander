@@ -11,6 +11,7 @@ type Props = {
   placeholder: string;
   saveLabel: string;
   testIdPrefix: string;
+  autoComplete?: string;
   action: (prev: ActionResult | null, formData: FormData) => Promise<ActionResult>;
   onSaved: () => void;
   onCancel: () => void;
@@ -21,6 +22,7 @@ export function InlineCreatePanel({
   placeholder,
   saveLabel,
   testIdPrefix,
+  autoComplete = "off",
   action,
   onSaved,
   onCancel,
@@ -60,6 +62,7 @@ export function InlineCreatePanel({
         id={`${testIdPrefix}-name`}
         value={name}
         onChange={(e) => setName(e.target.value)}
+        autoComplete={autoComplete}
         placeholder={placeholder}
         data-testid={`${testIdPrefix}-name`}
       />

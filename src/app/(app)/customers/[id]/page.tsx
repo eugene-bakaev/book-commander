@@ -98,10 +98,9 @@ function formatVisitDate(iso: string | null): string {
   });
 }
 
-const currencyFmt = new Intl.NumberFormat("en-US", {
+const currencyFmt = new Intl.NumberFormat("uk-UA", {
   style: "currency",
-  currency: "USD",
-  maximumFractionDigits: 0,
+  currency: "UAH",
 });
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;

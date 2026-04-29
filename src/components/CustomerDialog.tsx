@@ -64,31 +64,34 @@ export function CustomerDialog({
         <form ref={formRef} action={formAction} noValidate className="space-y-4">
           {isEdit && <input type="hidden" name="id" value={customer.id} />}
           <div className="space-y-1.5">
-            <Label htmlFor="cust-name">Name</Label>
+            <Label htmlFor="cust-name">Customer name</Label>
             <Input
               id="cust-name"
               name="name"
               required
               autoFocus
+              autoComplete="name"
               defaultValue={customer?.name ?? ""}
               placeholder="e.g. Jane Doe"
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="cust-phone">Phone (optional)</Label>
+            <Label htmlFor="cust-phone">Customer phone (optional)</Label>
             <Input
               id="cust-phone"
               name="phone"
               type="tel"
+              autoComplete="tel"
               defaultValue={customer?.phone ?? ""}
               placeholder="e.g. +1 555 0100"
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="cust-notes">Notes (optional)</Label>
+            <Label htmlFor="cust-notes">Customer notes (optional)</Label>
             <Textarea
               id="cust-notes"
               name="notes"
+              autoComplete="off"
               rows={4}
               defaultValue={customer?.notes ?? ""}
               placeholder="e.g. Allergic to acrylic"

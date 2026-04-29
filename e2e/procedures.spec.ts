@@ -7,20 +7,21 @@ test("master can add, edit and delete a procedure", async ({ page, signInAs }) =
 
   // Empty state — add first procedure via CTA
   await page.getByTestId("procedure-add-empty").click();
-  await page.getByLabel("Name").fill("Manicure");
-  await page.getByLabel("Price (optional)").fill("30");
+  await page.getByLabel("Procedure name").fill("Manicure");
+  await page.getByLabel("Procedure price (optional)").fill("500");
   await page.getByRole("button", { name: "Save" }).click();
 
   // Row appears with correct name and price
   const row = page.getByTestId("procedure-row").filter({ hasText: "Manicure" });
   await expect(row).toBeVisible();
-  await expect(row.getByTestId("procedure-price")).toHaveText("30");
+  await expect(row.getByTestId("procedure-price")).toContainText("500");
+  await expect(row.getByTestId("procedure-price")).toContainText("грн");
 
   // Edit — rename and clear price
   await row.getByTestId("procedure-edit").click();
-  const nameInput = page.getByLabel("Name");
+  const nameInput = page.getByLabel("Procedure name");
   await nameInput.fill("Full Manicure");
-  await page.getByLabel("Price (optional)").fill("");
+  await page.getByLabel("Procedure price (optional)").fill("");
   await page.getByRole("button", { name: "Save" }).click();
 
   const updatedRow = page.getByTestId("procedure-row").filter({ hasText: "Full Manicure" });

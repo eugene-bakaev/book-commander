@@ -49,7 +49,7 @@ Captured here so future agents don't accidentally re-litigate decisions:
 - **No audit log / booking history.** Edits overwrite.
 - **No PWA install polish, no offline mode**, beyond what Next.js gives
   for free.
-- **No internationalization.** USD currency, English labels hardcoded.
+- **No internationalization.** UAH currency, English labels hardcoded.
 
 These are explicit deferrals, not bugs. Most of them are listed under
 "Open Questions / Future Work" in the relevant `docs/superpowers/specs/`

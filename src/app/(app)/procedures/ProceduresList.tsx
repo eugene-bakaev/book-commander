@@ -15,6 +15,11 @@ type Props = {
   deleteAction: typeof deleteProcedureAction;
 };
 
+const currencyFmt = new Intl.NumberFormat("uk-UA", {
+  style: "currency",
+  currency: "UAH",
+});
+
 export function ProceduresList({
   procedures,
   createAction,
@@ -68,7 +73,7 @@ export function ProceduresList({
                   {p.name}
                 </span>
                 <span className="text-sm text-muted-foreground" data-testid="procedure-price">
-                  {p.price != null ? String(p.price) : "—"}
+                  {p.price != null ? currencyFmt.format(p.price) : "—"}
                 </span>
               </div>
               <div className="flex shrink-0 items-center gap-1">

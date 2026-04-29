@@ -223,6 +223,7 @@ export function BookingDialog({
                 placeholder="e.g. Walk-in"
                 saveLabel="Save customer"
                 testIdPrefix="booking-new-customer"
+                autoComplete="name"
                 action={createCustomerAction}
                 onSaved={() => {
                   setShowNewCustomer(false);
@@ -301,6 +302,7 @@ export function BookingDialog({
                 placeholder="e.g. Quick polish"
                 saveLabel="Save procedure"
                 testIdPrefix="booking-new-procedure"
+                autoComplete="off"
                 action={createProcedureAction}
                 onSaved={() => {
                   setShowNewProcedure(false);

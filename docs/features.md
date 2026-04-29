@@ -218,6 +218,8 @@ renders `ProceduresList` with inline-edit dialog.
 
 Procedure prices are `Decimal(10,2)` in Postgres; the GraphQL `price`
 field is `Float?` (the type module calls `.toNumber()` on the way out).
+Visible prices are formatted as UAH in the UI; the stored value is still
+just the numeric amount.
 
 ### Files
 

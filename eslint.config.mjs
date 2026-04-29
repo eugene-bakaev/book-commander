@@ -12,6 +12,7 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    ".worktrees/**",
     // E2E files are not React code; react-hooks rules don't apply
     "e2e/**",
   ]),

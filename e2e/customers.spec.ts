@@ -7,9 +7,9 @@ test("master can add, edit and delete a customer", async ({ page, signInAs }) =>
 
   // Empty state — add first customer via CTA
   await page.getByTestId("customer-add-empty").click();
-  await page.getByLabel("Name").fill("Jane Doe");
-  await page.getByLabel("Phone (optional)").fill("+1 555 0100");
-  await page.getByLabel("Notes (optional)").fill("Allergic to acrylic");
+  await page.getByLabel("Customer name").fill("Jane Doe");
+  await page.getByLabel("Customer phone (optional)").fill("+1 555 0100");
+  await page.getByLabel("Customer notes (optional)").fill("Allergic to acrylic");
   await page.getByRole("button", { name: "Save" }).click();
 
   // Row appears with correct name and phone
@@ -19,8 +19,8 @@ test("master can add, edit and delete a customer", async ({ page, signInAs }) =>
 
   // Edit — rename and clear phone
   await row.getByTestId("customer-edit").click();
-  await page.getByLabel("Name").fill("Jane Smith");
-  await page.getByLabel("Phone (optional)").fill("");
+  await page.getByLabel("Customer name").fill("Jane Smith");
+  await page.getByLabel("Customer phone (optional)").fill("");
   await page.getByRole("button", { name: "Save" }).click();
 
   const updatedRow = page.getByTestId("customer-row").filter({ hasText: "Jane Smith" });

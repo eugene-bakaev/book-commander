@@ -58,26 +58,28 @@ export function ProcedureDialog({
         <form ref={formRef} action={formAction} noValidate className="space-y-4">
           {isEdit && <input type="hidden" name="id" value={procedure.id} />}
           <div className="space-y-1.5">
-            <Label htmlFor="proc-name">Name</Label>
+            <Label htmlFor="proc-name">Procedure name</Label>
             <Input
               id="proc-name"
               name="name"
               required
               autoFocus
+              autoComplete="off"
               defaultValue={procedure?.name ?? ""}
               placeholder="e.g. Manicure"
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="proc-price">Price (optional)</Label>
+            <Label htmlFor="proc-price">Procedure price (optional)</Label>
             <Input
               id="proc-price"
               name="price"
               type="number"
               min="0"
               step="0.01"
+              autoComplete="off"
               defaultValue={procedure?.price ?? ""}
-              placeholder="e.g. 30"
+              placeholder="e.g. 500"
             />
           </div>
           {state && !state.ok && (
