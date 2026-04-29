@@ -16,6 +16,7 @@ Mobile-first booking app for beauty masters.
 |---|---|
 | `docker compose -f docker-compose.dev.yml up -d postgres` | Dev DB only (port 5432) — use alongside `pnpm dev` |
 | `docker compose -f docker-compose.dev.yml up -d` | Full app in Docker (DB + Next.js on port 3000) |
+| `docker compose -f docker-compose.dev.yml up -d --force-recreate app` | Restart app container only (keeps DB data) |
 | `docker compose -f docker-compose.dev.yml down` | Stop dev containers |
 | `docker compose -f docker-compose.test.yml up -d` | Test DB only (port 5433) — started automatically by `pnpm test` and `pnpm e2e` |
 | `docker compose -f docker-compose.test.yml down` | Stop test DB |
