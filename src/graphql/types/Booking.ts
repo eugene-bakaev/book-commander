@@ -67,7 +67,15 @@ builder.queryField("bookings", (t) =>
     args: {
       from: t.arg({ type: "DateTime", required: true }),
       to: t.arg({ type: "DateTime", required: true }),
+      take: t.arg.int({ required: false }),
+      orderBy: t.arg.string({ required: false }),
     },
-    resolve: (_p, args, ctx) => listBookings(ctx, { from: args.from, to: args.to }),
+    resolve: (_p, args, ctx) =>
+      listBookings(ctx, {
+        from: args.from,
+        to: args.to,
+        take: args.take ?? undefined,
+        orderBy: args.orderBy === "desc" ? "desc" : "asc",
+      }),
   }),
 );

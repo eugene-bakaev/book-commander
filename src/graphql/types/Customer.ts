@@ -50,7 +50,11 @@ CustomerRef.implement({
     }),
     upcomingBookings: t.field({
       type: [BookingRef],
-      resolve: (c, _a, ctx) => listCustomerUpcomingBookings(ctx, c.id),
+      args: {
+        take: t.arg.int({ required: false, defaultValue: 20 }),
+      },
+      resolve: (c, args, ctx) =>
+        listCustomerUpcomingBookings(ctx, c.id, { take: Math.min(args.take ?? 20, 200) }),
     }),
     pastBookings: t.field({
       type: [BookingRef],

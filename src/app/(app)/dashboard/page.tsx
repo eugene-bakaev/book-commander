@@ -16,8 +16,8 @@ type BookingItem = {
 };
 
 const UPCOMING_QUERY = /* GraphQL */ `
-  query UpcomingBookings($from: DateTime!, $to: DateTime!) {
-    bookings(from: $from, to: $to) {
+  query UpcomingBookings($from: DateTime!, $to: DateTime!, $take: Int) {
+    bookings(from: $from, to: $to, take: $take) {
       id
       startsAt
       durationMinutes
@@ -29,8 +29,8 @@ const UPCOMING_QUERY = /* GraphQL */ `
 `;
 
 const PAST_QUERY = /* GraphQL */ `
-  query PastBookings($from: DateTime!, $to: DateTime!) {
-    bookings(from: $from, to: $to) {
+  query PastBookings($from: DateTime!, $to: DateTime!, $take: Int, $orderBy: String) {
+    bookings(from: $from, to: $to, take: $take, orderBy: $orderBy) {
       id
       startsAt
       durationMinutes
@@ -86,10 +86,13 @@ export default async function DashboardPage() {
     client.request<{ bookings: BookingItem[] }>(UPCOMING_QUERY, {
       from: upcomingFrom,
       to: upcomingTo,
+      take: 5,
     }),
     client.request<{ bookings: BookingItem[] }>(PAST_QUERY, {
       from: pastFrom.toISOString(),
       to: now.toISOString(),
+      take: 10,
+      orderBy: "desc",
     }),
   ]);
 
@@ -100,12 +103,8 @@ export default async function DashboardPage() {
     (b) => b.status !== "CANCELLED" && b.status !== "NO_SHOW",
   ).length;
   const customerCount = customersData.customers.length;
-  const upcomingBookings = upcomingData.bookings.slice(0, 5);
-  const pastBookings = pastData.bookings
-    .toSorted(
-      (a, b) => new Date(b.startsAt).getTime() - new Date(a.startsAt).getTime(),
-    )
-    .slice(0, 10);
+  const upcomingBookings = upcomingData.bookings;
+  const pastBookings = pastData.bookings;
 
   return (
     <div className="mx-auto max-w-3xl space-y-6 p-4 md:p-6">

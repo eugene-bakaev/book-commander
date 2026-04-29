@@ -63,14 +63,15 @@ export type BookingWithRelations = Booking & {
 
 export async function listBookings(
   ctx: GraphQLContext,
-  args: { from: Date; to: Date },
+  args: { from: Date; to: Date; take?: number; orderBy?: "asc" | "desc" },
 ): Promise<BookingWithRelations[]> {
   return ctx.prisma.booking.findMany({
     where: {
       workspaceId: ctx.workspaceId,
       startsAt: { gte: args.from, lt: args.to },
     },
-    orderBy: { startsAt: "asc" },
+    orderBy: { startsAt: args.orderBy ?? "asc" },
+    ...(args.take != null ? { take: args.take } : {}),
     include: {
       customer: { select: { id: true, name: true } },
       procedures: {

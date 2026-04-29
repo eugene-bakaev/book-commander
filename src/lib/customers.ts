@@ -194,6 +194,7 @@ export async function getCustomerStats(
 export async function listCustomerUpcomingBookings(
   ctx: GraphQLContext,
   customerId: string,
+  args: { take: number } = { take: 20 },
 ) {
   return ctx.prisma.booking.findMany({
     where: {
@@ -203,6 +204,7 @@ export async function listCustomerUpcomingBookings(
       startsAt: { gte: new Date() },
     },
     orderBy: { startsAt: "asc" },
+    take: Math.min(args.take, 200),
     include: {
       customer: { select: { id: true, name: true } },
       procedures: {
