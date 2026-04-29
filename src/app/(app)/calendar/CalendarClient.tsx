@@ -28,6 +28,7 @@ export type BookingRow = {
 type Props = {
   date: string | null;
   tz: string;
+  locale: string;
   bookings: BookingRow[];
   customers: { id: string; name: string }[];
   procedures: { id: string; name: string }[];
@@ -54,10 +55,10 @@ function shiftDateStr(dateStr: string, deltaDays: number): string {
   return `${yy}-${mm}-${dd}`;
 }
 
-function formatDateLabel(dateStr: string): string {
+function formatDateLabel(dateStr: string, locale: string): string {
   const [y, m, d] = dateStr.split("-").map(Number);
   const date = new Date(y!, m! - 1, d!);
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat(locale, {
     weekday: "short",
     month: "short",
     day: "numeric",
@@ -68,6 +69,7 @@ function formatDateLabel(dateStr: string): string {
 export function CalendarClient({
   date,
   tz,
+  locale,
   bookings,
   customers,
   procedures,
@@ -84,8 +86,12 @@ export function CalendarClient({
     () => initialCustomerId,
   );
 
-  // First mount: set `tz` cookie and push today's date to the URL.
+  // First mount: set `tz` + `locale` cookies and push today's date to the URL.
   useEffect(() => {
+    const browserLocale = navigator.language || "uk";
+    if (browserLocale !== locale) {
+      document.cookie = `locale=${encodeURIComponent(browserLocale)}; path=/; max-age=${60 * 60 * 24 * 365}; SameSite=Lax`;
+    }
     if (date == null) {
       const browserTz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
       document.cookie = `tz=${encodeURIComponent(browserTz)}; path=/; max-age=${60 * 60 * 24 * 365}; SameSite=Lax`;
@@ -96,10 +102,12 @@ export function CalendarClient({
         document.cookie = `tz=${encodeURIComponent(browserTz)}; path=/; max-age=${60 * 60 * 24 * 365}; SameSite=Lax`;
         router.refresh();
       }
+    } else if (browserLocale !== locale) {
+      router.refresh();
     }
-  }, [date, tz, router]);
+  }, [date, tz, locale, router]);
 
-  const dateLabel = useMemo(() => (date ? formatDateLabel(date) : ""), [date]);
+  const dateLabel = useMemo(() => (date ? formatDateLabel(date, locale) : ""), [date, locale]);
 
   function navigate(deltaDays: number) {
     if (!date) return;

@@ -65,6 +65,7 @@ export default async function CalendarPage({
   const params = await searchParams;
   const cookieStore = await cookies();
   const tz = cookieStore.get("tz")?.value ?? fallbackTz();
+  const locale = cookieStore.get("locale")?.value ?? "uk";
 
   const dateRaw = params.date;
   const date = typeof dateRaw === "string" ? dateRaw : null;
@@ -80,6 +81,7 @@ export default async function CalendarPage({
         <CalendarClient
           date={null}
           tz={tz}
+          locale={locale}
           bookings={[]}
           customers={[]}
           procedures={[]}
@@ -104,6 +106,7 @@ export default async function CalendarPage({
       <CalendarClient
         date={date}
         tz={tz}
+        locale={locale}
         bookings={data.bookings}
         customers={data.customers}
         procedures={data.procedures}

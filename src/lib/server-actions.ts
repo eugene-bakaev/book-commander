@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { fromZonedTime } from "date-fns-tz";
 import { auth } from "@/lib/auth";
 import { buildContext } from "@/graphql/context";
 import type { GraphQLContext } from "@/graphql/context";
@@ -37,6 +38,20 @@ export function parseRequiredDate(raw: FormDataEntryValue | null, field: string)
   const value = raw == null ? "" : String(raw);
   if (!value) throw new ValidationError(`${field} is required`);
   const d = new Date(value);
+  if (Number.isNaN(d.getTime())) throw new ValidationError(`${field} is invalid`);
+  return d;
+}
+
+// Use for datetime-local inputs: interprets the bare "YYYY-MM-DDTHH:mm" string
+// as the user's local timezone rather than UTC, then returns a UTC Date.
+export function parseRequiredDateInTz(
+  raw: FormDataEntryValue | null,
+  field: string,
+  tz: string,
+): Date {
+  const value = raw == null ? "" : String(raw);
+  if (!value) throw new ValidationError(`${field} is required`);
+  const d = fromZonedTime(value, tz);
   if (Number.isNaN(d.getTime())) throw new ValidationError(`${field} is invalid`);
   return d;
 }

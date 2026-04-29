@@ -1,14 +1,16 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import type { BookingStatus } from "@prisma/client";
 import {
   getActionContext,
   mapKnownErrorToResult,
-  parseRequiredDate,
+  parseRequiredDateInTz,
   parseRequiredInt,
   parseRequiredString,
 } from "@/lib/server-actions";
+import { fallbackTz } from "@/lib/calendar-tz";
 import { ValidationError } from "@/lib/errors";
 import { createBooking, deleteBooking, updateBooking } from "@/lib/bookings";
 
@@ -50,9 +52,10 @@ export async function createBookingAction(
   formData: FormData,
 ): Promise<ActionResult> {
   try {
+    const tz = (await cookies()).get("tz")?.value ?? fallbackTz();
     const customerId = parseRequiredString(formData.get("customerId"), "Customer");
     const procedureIds = parseProcedureIds(formData);
-    const startsAt = parseRequiredDate(formData.get("startsAt"), "Start time");
+    const startsAt = parseRequiredDateInTz(formData.get("startsAt"), "Start time", tz);
     const durationMinutes = parseRequiredInt(formData.get("durationMinutes"), "Duration");
     const notes = String(formData.get("notes") ?? "");
     const status = parseStatus(formData.get("status"));
@@ -84,10 +87,11 @@ export async function updateBookingAction(
   formData: FormData,
 ): Promise<ActionResult> {
   try {
+    const tz = (await cookies()).get("tz")?.value ?? fallbackTz();
     const id = parseRequiredString(formData.get("id"), "Booking id");
     const customerId = parseRequiredString(formData.get("customerId"), "Customer");
     const procedureIds = parseProcedureIds(formData);
-    const startsAt = parseRequiredDate(formData.get("startsAt"), "Start time");
+    const startsAt = parseRequiredDateInTz(formData.get("startsAt"), "Start time", tz);
     const durationMinutes = parseRequiredInt(formData.get("durationMinutes"), "Duration");
     const notes = String(formData.get("notes") ?? "");
     const status = parseStatus(formData.get("status"));
