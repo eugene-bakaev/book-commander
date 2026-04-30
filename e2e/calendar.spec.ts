@@ -43,7 +43,7 @@ test("master can manage a booking through its full lifecycle", async ({
   await expect(page.getByTestId("booking-block").filter({ hasText: "Manicure + Polish" })).toBeVisible();
 
   // 2. Add via empty-slot click + inline "+ New customer"
-  // 12:00 - 08:00 = 240 min; 1px/min => 240px from top of timeline container
+  // 12:00 - 08:00 = 240 min; the first 18px are the label gutter.
   const timeline = page.getByTestId("timeline-empty");
   await timeline.waitFor({ state: "visible" });
   const box = await timeline.boundingBox();
@@ -56,7 +56,7 @@ test("master can manage a booking through its full lifecycle", async ({
   expect(closingTickBox.y + closingTickBox.height).toBeLessThanOrEqual(
     box.y + box.height,
   );
-  await page.mouse.click(box.x + box.width / 2, box.y + 240);
+  await page.mouse.click(box.x + box.width / 2, box.y + 18 + 240);
 
   // Dialog opens; use inline "+ New customer"
   await page.getByTestId("booking-new-customer-toggle").click();
@@ -142,9 +142,22 @@ test("calendar keeps the closing hour tick inside the desktop timeline frame", a
   const closingTickBox = await closingTick.boundingBox();
   if (!closingTickBox) throw new Error("closing tick not visible");
 
-  expect(box.height).toBeLessThan(1020);
+  const labelBoxes = await Promise.all(
+    ["19:00", "20:00", "21:00", "22:00"].map(async (label) => {
+      const labelBox = await timeline.getByText(label).boundingBox();
+      if (!labelBox) throw new Error(`${label} tick not visible`);
+      return labelBox;
+    }),
+  );
+  const labelCenters = labelBoxes.map((labelBox) => labelBox.y + labelBox.height / 2);
+  const labelGaps = labelCenters.slice(1).map((center, i) => center - labelCenters[i]!);
+
+  expect(box.height).toBeLessThan(1050);
   expect(closingTickBox.y).toBeGreaterThanOrEqual(box.y);
   expect(closingTickBox.y + closingTickBox.height).toBeLessThanOrEqual(
     box.y + box.height,
   );
+  expect(box.y + box.height - (closingTickBox.y + closingTickBox.height)).toBeLessThan(24);
+  expect(Math.abs(labelGaps[2]! - labelGaps[1]!)).toBeLessThanOrEqual(1);
+  expect(Math.abs(labelGaps[2]! - labelGaps[0]!)).toBeLessThanOrEqual(1);
 });

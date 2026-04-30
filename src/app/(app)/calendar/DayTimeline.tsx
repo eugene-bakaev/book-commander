@@ -8,8 +8,8 @@ const TIMELINE_END_HOUR = 22;
 const HOURS = TIMELINE_END_HOUR - TIMELINE_START_HOUR; // 14
 const PX_PER_MIN_MOBILE = 1;
 const PX_PER_MIN_DESKTOP = 1.2;
-const TIMELINE_HEIGHT_MOBILE = HOURS * 60 * PX_PER_MIN_MOBILE; // 840
-const TIMELINE_HEIGHT_DESKTOP = HOURS * 60 * PX_PER_MIN_DESKTOP; // 1008
+const TIMELINE_TOTAL_MINUTES = HOURS * 60;
+const TIMELINE_LABEL_GUTTER_PX = 18;
 
 type Props = {
   bookings: BookingRow[];
@@ -207,7 +207,10 @@ export function DayTimeline({ bookings, dateStr, onEditBooking, onCreateAtSlot }
     if (target.closest("[data-booking-id]")) return;
 
     const rect = containerRef.current.getBoundingClientRect();
-    const offsetY = e.clientY - rect.top;
+    const offsetY = e.clientY - rect.top - TIMELINE_LABEL_GUTTER_PX;
+    const plotHeight = TIMELINE_TOTAL_MINUTES * pxPerMin();
+    if (offsetY < 0 || offsetY >= plotHeight) return;
+
     const minute =
       TIMELINE_START_HOUR * 60 + Math.round((offsetY / pxPerMin()) / 15) * 15;
     if (minute < TIMELINE_START_HOUR * 60 || minute >= TIMELINE_END_HOUR * 60) return;
@@ -256,35 +259,24 @@ export function DayTimeline({ bookings, dateStr, onEditBooking, onCreateAtSlot }
         data-testid="timeline-empty"
         role="button"
         tabIndex={0}
-        className="relative cursor-pointer select-none rounded-lg border bg-background"
+        className="relative cursor-pointer select-none rounded-lg border bg-background [--timeline-label-gutter:18px] [--timeline-px-per-minute:1px] md:[--timeline-px-per-minute:1.2px]"
         style={{
-          height: `${TIMELINE_HEIGHT_MOBILE}px`,
+          height: `calc(${TIMELINE_TOTAL_MINUTES} * var(--timeline-px-per-minute) + var(--timeline-label-gutter) * 2)`,
         }}
       >
-        <style>{`
-          @media (min-width: 768px) {
-            [data-timeline-frame] { height: ${TIMELINE_HEIGHT_DESKTOP}px !important; }
-          }
-        `}</style>
         <div data-day-timeline className="absolute inset-0">
           {Array.from({ length: HOURS + 1 }).map((_, i) => {
             const hour = TIMELINE_START_HOUR + i;
-            const topMobile = i * 60 * PX_PER_MIN_MOBILE;
-            const isClosingTick = i === HOURS;
+            const topMinutes = i * 60;
             return (
               <div
                 key={hour}
                 className="absolute left-0 right-0"
-                style={{ top: `${topMobile}px` }}
+                style={{
+                  top: `calc(var(--timeline-label-gutter) + ${topMinutes} * var(--timeline-px-per-minute))`,
+                }}
               >
-                <div
-                  className="absolute left-0 w-12 pr-2 text-right text-xs text-muted-foreground md:w-14"
-                  style={
-                    isClosingTick
-                      ? { transform: "translateY(calc(-100% - 2px))" }
-                      : undefined
-                  }
-                >
+                <div className="absolute left-0 w-12 -translate-y-1/2 pr-2 text-right text-xs text-muted-foreground md:w-14">
                   {String(hour).padStart(2, "0")}:00
                 </div>
                 <div className="ml-12 border-t border-muted md:ml-14" />
@@ -292,8 +284,6 @@ export function DayTimeline({ bookings, dateStr, onEditBooking, onCreateAtSlot }
             );
           })}
           {layouts.map(({ booking, topMin, durationMin, clipTop, clipBottom, laneIndex, laneCount }) => {
-            const top = topMin * PX_PER_MIN_MOBILE;
-            const height = Math.max(durationMin * PX_PER_MIN_MOBILE, 18);
             const widthPct = 100 / laneCount;
             const leftPct = laneIndex * widthPct;
             return (
@@ -308,8 +298,8 @@ export function DayTimeline({ bookings, dateStr, onEditBooking, onCreateAtSlot }
                 }}
                 className={`absolute overflow-hidden rounded px-2 py-1 text-left text-xs leading-tight ${statusColors(booking.status)}`}
                 style={{
-                  top: `${top}px`,
-                  height: `${height}px`,
+                  top: `calc(var(--timeline-label-gutter) + ${topMin} * var(--timeline-px-per-minute))`,
+                  height: `max(calc(${durationMin} * var(--timeline-px-per-minute)), 18px)`,
                   left: `calc(3rem + ${leftPct}% * 0.92)`,
                   width: `calc(${widthPct}% * 0.92 - 0.5rem)`,
                 }}
