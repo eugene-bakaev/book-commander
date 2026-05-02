@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useRef } from "react";
-import { useFormatter } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import type { BookingRow } from "./CalendarClient";
 
 const TIMELINE_START_HOUR = 8;
@@ -177,6 +177,7 @@ function procedureLabel(booking: BookingRow): string {
 export function DayTimeline({ bookings, dateStr, onEditBooking, onCreateAtSlot }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const fmt = useFormatter();
+  const t = useTranslations("calendar");
 
   const layouts = useMemo(
     () => (dateStr ? layout(bookings, dateStr) : []),
@@ -186,7 +187,7 @@ export function DayTimeline({ bookings, dateStr, onEditBooking, onCreateAtSlot }
   if (!dateStr) {
     return (
       <div className="rounded-lg border p-6 text-center text-sm text-muted-foreground">
-        Loading calendar…
+        {t("loading")}
       </div>
     );
   }
@@ -227,7 +228,7 @@ export function DayTimeline({ bookings, dateStr, onEditBooking, onCreateAtSlot }
       {inactive.length > 0 && (
         <div className="rounded-md border bg-muted/30 p-3 text-xs text-muted-foreground">
           <strong className="block text-foreground">
-            Cancelled / No-show ({inactive.length})
+            {t("inactiveHeader", { count: inactive.length })}
           </strong>
           <ul className="mt-1 space-y-0.5">
             {inactive.map((b) => (
@@ -246,7 +247,7 @@ export function DayTimeline({ bookings, dateStr, onEditBooking, onCreateAtSlot }
                   · {b.customer.name} · {procedureLabel(b)}
                 </span>
                 <span className="rounded bg-background px-1.5 py-0.5 text-[10px] uppercase">
-                  {b.status === "CANCELLED" ? "Cancelled" : "No-show"}
+                  {b.status === "CANCELLED" ? t("statusCancelled") : t("statusNoShow")}
                 </span>
               </li>
             ))}

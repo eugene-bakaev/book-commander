@@ -17,7 +17,7 @@ export function ConflictBanner({ conflicts, onConfirm }: Props) {
       data-testid="booking-conflict-banner"
       className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"
     >
-      <p className="font-medium">&#9888; Booking saved with a time conflict</p>
+      <p className="font-medium">&#9888; {t("conflictTitle")}</p>
       <ul className="mt-1 space-y-0.5 text-xs">
         {conflicts.map((c) => {
           const start = new Date(c.startsAt);
@@ -33,7 +33,7 @@ export function ConflictBanner({ conflicts, onConfirm }: Props) {
         })}
       </ul>
       <p className="mt-1 text-xs">
-        You can edit or delete it from the timeline if you change your mind.
+        {t("conflictHint")}
       </p>
       <div className="mt-2">
         <Button
@@ -42,7 +42,7 @@ export function ConflictBanner({ conflicts, onConfirm }: Props) {
           data-testid="booking-conflict-confirm"
           onClick={onConfirm}
         >
-          OK, keep booking
+          {t("conflictAck")}
         </Button>
       </div>
     </div>

@@ -55,6 +55,8 @@
     "statusCompleted": "Completed",
     "statusCancelled": "Cancelled",
     "statusNoShow": "No-show",
+    "loading": "Loading calendar…",
+    "inactiveHeader": "Cancelled / No-show ({count})",
     "conflictTitle": "Booking saved with a time conflict",
     "conflictOverlap": "Overlaps with booking at {time} ({duration} min)",
     "conflictHint": "You can edit or delete it from the timeline if you change your mind.",
