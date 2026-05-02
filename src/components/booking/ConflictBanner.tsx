@@ -1,6 +1,6 @@
 "use client";
 
-import { useFormatter } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import type { ConflictSummary } from "@/app/(app)/calendar/actions";
 
@@ -11,6 +11,7 @@ type Props = {
 
 export function ConflictBanner({ conflicts, onConfirm }: Props) {
   const fmt = useFormatter();
+  const t = useTranslations("calendar");
   return (
     <div
       data-testid="booking-conflict-banner"
@@ -26,7 +27,7 @@ export function ConflictBanner({ conflicts, onConfirm }: Props) {
           });
           return (
             <li key={c.id}>
-              Overlaps with booking at {startLabel} ({c.durationMinutes} min)
+              {t("conflictOverlap", { time: startLabel, duration: c.durationMinutes })}
             </li>
           );
         })}
