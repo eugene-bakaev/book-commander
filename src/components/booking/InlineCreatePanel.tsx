@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -27,6 +28,8 @@ export function InlineCreatePanel({
   onSaved,
   onCancel,
 }: Props) {
+  const t = useTranslations("errors");
+  const tCommon = useTranslations("common");
   const [name, setName] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -34,7 +37,7 @@ export function InlineCreatePanel({
   async function handleSave() {
     setError(null);
     if (!name.trim()) {
-      setError("Name is required");
+      setError(t("nameRequired"));
       return;
     }
     setPending(true);
@@ -78,7 +81,7 @@ export function InlineCreatePanel({
             onCancel();
           }}
         >
-          Cancel
+          {tCommon("cancel")}
         </Button>
         <Button
           type="button"
@@ -87,7 +90,7 @@ export function InlineCreatePanel({
           disabled={pending}
           data-testid={`${testIdPrefix}-save`}
         >
-          {pending ? "Saving…" : saveLabel}
+          {pending ? tCommon("saving") : saveLabel}
         </Button>
       </div>
     </div>

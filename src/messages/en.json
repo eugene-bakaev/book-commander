@@ -16,7 +16,8 @@
     "cancel": "Cancel",
     "edit": "Edit",
     "delete": "Delete",
-    "deleting": "Deleting…"
+    "deleting": "Deleting…",
+    "remove": "Remove"
   },
   "account": {
     "menuLabel": "Account menu",

@@ -103,6 +103,8 @@ export function BookingDialog({
 }: Props) {
   const t = useTranslations("calendar");
   const tCommon = useTranslations("common");
+  const tCustomers = useTranslations("customers");
+  const tProc = useTranslations("procedures");
   const router = useRouter();
   const isEdit = booking !== null;
   const action = isEdit ? updateAction : createAction;
@@ -222,9 +224,9 @@ export function BookingDialog({
               </div>
             ) : (
               <InlineCreatePanel
-                label="New customer name"
-                placeholder="e.g. Walk-in"
-                saveLabel="Save customer"
+                label={tCustomers("nameLabel")}
+                placeholder={tCustomers("namePlaceholder")}
+                saveLabel={tCommon("save")}
                 testIdPrefix="booking-new-customer"
                 autoComplete="name"
                 action={createCustomerAction}
@@ -274,7 +276,7 @@ export function BookingDialog({
                       disabled={procedureRows.length === 1}
                       data-testid="booking-procedure-remove-row"
                     >
-                      Remove
+                      {tCommon("remove")}
                     </Button>
                   </div>
                 ))}
@@ -301,9 +303,9 @@ export function BookingDialog({
               </div>
             ) : (
               <InlineCreatePanel
-                label="New procedure name"
-                placeholder="e.g. Quick polish"
-                saveLabel="Save procedure"
+                label={tProc("nameLabel")}
+                placeholder={tProc("namePlaceholder")}
+                saveLabel={tCommon("save")}
                 testIdPrefix="booking-new-procedure"
                 autoComplete="off"
                 action={createProcedureAction}
