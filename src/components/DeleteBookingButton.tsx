@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import type { deleteBookingAction } from "@/app/(app)/calendar/actions";
+import { useTranslations } from "next-intl";
 
 type Props = {
   id: string;
@@ -23,6 +24,8 @@ type Props = {
 };
 
 export function DeleteBookingButton({ id, customerName, deleteAction, onDeleted }: Props) {
+  const t = useTranslations("calendar");
+  const tCommon = useTranslations("common");
   const [isPending, startTransition] = useTransition();
 
   function handleDelete() {
@@ -41,24 +44,23 @@ export function DeleteBookingButton({ id, customerName, deleteAction, onDeleted 
           <Button variant="ghost" size="sm" data-testid="booking-delete" />
         }
       >
-        Delete
+        {tCommon("delete")}
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Delete booking?</AlertDialogTitle>
+          <AlertDialogTitle>{t("deleteTitle")}</AlertDialogTitle>
           <AlertDialogDescription>
-            This will permanently remove the booking with {customerName}. This
-            action cannot be undone.
+            {t("deleteWarn", { customer: customerName })}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel>{tCommon("cancel")}</AlertDialogCancel>
           <AlertDialogAction
             onClick={handleDelete}
             disabled={isPending}
             variant="destructive"
           >
-            {isPending ? "Deleting…" : "Delete"}
+            {isPending ? tCommon("deleting") : tCommon("delete")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

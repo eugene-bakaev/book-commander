@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { ActionResult } from "@/app/(app)/procedures/actions";
+import { useTranslations } from "next-intl";
 
 type Procedure = { id: string; name: string; price: number | null };
 
@@ -31,6 +32,8 @@ export function ProcedureDialog({
   createAction,
   updateAction,
 }: Props) {
+  const t = useTranslations("procedures");
+  const tCommon = useTranslations("common");
   const isEdit = procedure !== null;
   const action = isEdit ? updateAction : createAction;
   const [state, formAction, isPending] = useActionState(action, null);
@@ -53,12 +56,12 @@ export function ProcedureDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{isEdit ? "Edit procedure" : "Add procedure"}</DialogTitle>
+          <DialogTitle>{isEdit ? t("editProcedure") : t("addProcedure")}</DialogTitle>
         </DialogHeader>
         <form ref={formRef} action={formAction} noValidate className="space-y-4">
           {isEdit && <input type="hidden" name="id" value={procedure.id} />}
           <div className="space-y-1.5">
-            <Label htmlFor="proc-name">Procedure name</Label>
+            <Label htmlFor="proc-name">{t("nameLabel")}</Label>
             <Input
               id="proc-name"
               name="name"
@@ -66,11 +69,11 @@ export function ProcedureDialog({
               autoFocus
               autoComplete="off"
               defaultValue={procedure?.name ?? ""}
-              placeholder="e.g. Manicure"
+              placeholder={t("namePlaceholder")}
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="proc-price">Procedure price (optional)</Label>
+            <Label htmlFor="proc-price">{t("priceLabel")}</Label>
             <Input
               id="proc-price"
               name="price"
@@ -79,7 +82,7 @@ export function ProcedureDialog({
               step="0.01"
               autoComplete="off"
               defaultValue={procedure?.price ?? ""}
-              placeholder="e.g. 500"
+              placeholder={t("pricePlaceholder")}
             />
           </div>
           {state && !state.ok && (
@@ -87,10 +90,10 @@ export function ProcedureDialog({
           )}
           <DialogFooter>
             <DialogClose render={<Button variant="outline" />}>
-              Cancel
+              {tCommon("cancel")}
             </DialogClose>
             <Button type="submit" disabled={isPending}>
-              {isPending ? "Saving…" : "Save"}
+              {isPending ? tCommon("saving") : tCommon("save")}
             </Button>
           </DialogFooter>
         </form>

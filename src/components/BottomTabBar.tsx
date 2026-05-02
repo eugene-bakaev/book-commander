@@ -4,16 +4,17 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Calendar, Users, ListTodo, LayoutDashboard } from "lucide-react";
 import { cn } from "@/lib/utils";
-
-const tabs = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/calendar", label: "Calendar", icon: Calendar },
-  { href: "/customers", label: "Customers", icon: Users },
-  { href: "/procedures", label: "Procedures", icon: ListTodo },
-];
+import { useTranslations } from "next-intl";
 
 export function BottomTabBar() {
+  const t = useTranslations("nav");
   const pathname = usePathname();
+  const tabs = [
+    { href: "/dashboard", label: t("dashboard"), icon: LayoutDashboard },
+    { href: "/calendar", label: t("calendar"), icon: Calendar },
+    { href: "/customers", label: t("customers"), icon: Users },
+    { href: "/procedures", label: t("procedures"), icon: ListTodo },
+  ];
   return (
     <nav
       className="fixed inset-x-0 bottom-0 z-40 flex h-16 items-stretch border-t bg-background md:hidden"

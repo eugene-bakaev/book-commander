@@ -1,3 +1,5 @@
+import { getTranslations } from "next-intl/server";
+
 type BookingStatus = "SCHEDULED" | "COMPLETED" | "CANCELLED" | "NO_SHOW";
 
 type Props = {
@@ -30,16 +32,7 @@ export function statusBadgeClass(status: BookingStatus): string {
   }
 }
 
-export function statusLabel(status: BookingStatus): string {
-  switch (status) {
-    case "SCHEDULED": return "Scheduled";
-    case "COMPLETED": return "Completed";
-    case "CANCELLED": return "Cancelled";
-    case "NO_SHOW":   return "No-show";
-  }
-}
-
-export function BookingRow({
+export async function BookingRow({
   startsAt,
   status,
   procedureName,
@@ -47,6 +40,17 @@ export function BookingRow({
   todayStr,
   testId,
 }: Props) {
+  const t = await getTranslations("calendar");
+
+  function statusLabel(s: BookingStatus): string {
+    switch (s) {
+      case "SCHEDULED": return t("statusScheduled");
+      case "COMPLETED": return t("statusCompleted");
+      case "CANCELLED": return t("statusCancelled");
+      case "NO_SHOW":   return t("statusNoShow");
+    }
+  }
+
   return (
     <li
       data-testid={testId}

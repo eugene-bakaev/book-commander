@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { CustomerDialog } from "@/components/CustomerDialog";
 import { DeleteCustomerButton } from "@/components/DeleteCustomerButton";
 import type { ActionResult, deleteCustomerAction } from "./actions";
+import { useTranslations } from "next-intl";
 
 type Customer = {
   id: string;
@@ -27,6 +28,8 @@ export function CustomersList({
   updateAction,
   deleteAction,
 }: Props) {
+  const t = useTranslations("customers");
+  const tCommon = useTranslations("common");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<Customer | null>(null);
 
@@ -48,17 +51,17 @@ export function CustomersList({
   return (
     <>
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold">Customers</h1>
+        <h1 className="text-xl font-semibold">{t("title")}</h1>
         <Button size="sm" onClick={openAdd} data-testid="customer-add">
-          Add customer
+          {t("addCustomer")}
         </Button>
       </div>
 
       {customers.length === 0 ? (
         <div className="mt-8 flex flex-col items-center gap-4 text-center">
-          <p className="text-sm text-muted-foreground">No customers yet.</p>
+          <p className="text-sm text-muted-foreground">{t("noCustomers")}</p>
           <Button onClick={openAdd} data-testid="customer-add-empty">
-            Add your first customer
+            {t("addFirst")}
           </Button>
         </div>
       ) : (
@@ -88,7 +91,7 @@ export function CustomersList({
                   onClick={() => openEdit(c)}
                   data-testid="customer-edit"
                 >
-                  Edit
+                  {tCommon("edit")}
                 </Button>
                 <DeleteCustomerButton id={c.id} name={c.name} deleteAction={deleteAction} />
               </div>

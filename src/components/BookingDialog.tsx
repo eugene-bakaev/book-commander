@@ -31,6 +31,7 @@ import type {
 import type { ActionResult as CustomerActionResult } from "@/app/(app)/customers/actions";
 import type { ActionResult as ProcedureActionResult } from "@/app/(app)/procedures/actions";
 import type { BookingRow } from "@/app/(app)/calendar/CalendarClient";
+import { useTranslations } from "next-intl";
 
 type Props = {
   open: boolean;
@@ -100,6 +101,8 @@ export function BookingDialog({
   createCustomerAction,
   createProcedureAction,
 }: Props) {
+  const t = useTranslations("calendar");
+  const tCommon = useTranslations("common");
   const router = useRouter();
   const isEdit = booking !== null;
   const action = isEdit ? updateAction : createAction;
@@ -174,7 +177,7 @@ export function BookingDialog({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{isEdit ? "Edit booking" : "Add booking"}</DialogTitle>
+          <DialogTitle>{isEdit ? t("editBooking") : t("addBooking")}</DialogTitle>
         </DialogHeader>
         {showConflictBanner && state.ok && (
           <ConflictBanner
@@ -187,7 +190,7 @@ export function BookingDialog({
 
           {/* Customer select */}
           <div className="space-y-1.5">
-            <Label htmlFor="bk-customer">Customer</Label>
+            <Label htmlFor="bk-customer">{t("customer")}</Label>
             {!showNewCustomer ? (
               <div className="flex gap-2">
                 <select
@@ -199,7 +202,7 @@ export function BookingDialog({
                   className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs"
                 >
                   <option value="" disabled>
-                    Choose a customer&hellip;
+                    {t("chooseCustomer")}
                   </option>
                   {customers.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -214,7 +217,7 @@ export function BookingDialog({
                   onClick={() => setShowNewCustomer(true)}
                   data-testid="booking-new-customer-toggle"
                 >
-                  + New
+                  {t("newCustomer")}
                 </Button>
               </div>
             ) : (
@@ -236,7 +239,7 @@ export function BookingDialog({
 
           {/* Procedure repeat rows */}
           <div className="space-y-1.5">
-            <Label>Procedures</Label>
+            <Label>{t("procedures")}</Label>
             {!showNewProcedure ? (
               <div className="space-y-2">
                 {procedureRows.map((row, index) => (
@@ -255,7 +258,7 @@ export function BookingDialog({
                       className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs"
                     >
                       <option value="" disabled>
-                        Choose a procedure&hellip;
+                        {t("chooseProcedure")}
                       </option>
                       {procedures.map((p) => (
                         <option key={p.id} value={p.id}>
@@ -283,7 +286,7 @@ export function BookingDialog({
                     onClick={addProcedureRow}
                     data-testid="booking-procedure-add-row"
                   >
-                    + Add procedure
+                    {t("addProcedure")}
                   </Button>
                   <Button
                     type="button"
@@ -292,7 +295,7 @@ export function BookingDialog({
                     onClick={() => setShowNewProcedure(true)}
                     data-testid="booking-new-procedure-toggle"
                   >
-                    + New
+                    {t("newProcedure")}
                   </Button>
                 </div>
               </div>
@@ -316,7 +319,7 @@ export function BookingDialog({
           {/* Start time + duration */}
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="bk-startsat">Start time</Label>
+              <Label htmlFor="bk-startsat">{t("startTime")}</Label>
               <Input
                 id="bk-startsat"
                 name="startsAt"
@@ -327,7 +330,7 @@ export function BookingDialog({
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="bk-duration">Duration (min)</Label>
+              <Label htmlFor="bk-duration">{t("duration")}</Label>
               <Input
                 id="bk-duration"
                 name="durationMinutes"
@@ -345,7 +348,7 @@ export function BookingDialog({
           {/* Status (edit mode only) */}
           {isEdit && (
             <div className="space-y-1.5">
-              <Label htmlFor="bk-status">Status</Label>
+              <Label htmlFor="bk-status">{t("status")}</Label>
               <select
                 id="bk-status"
                 name="status"
@@ -353,17 +356,17 @@ export function BookingDialog({
                 data-testid="booking-status"
                 className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs"
               >
-                <option value="SCHEDULED">Scheduled</option>
-                <option value="COMPLETED">Completed</option>
-                <option value="CANCELLED">Cancelled</option>
-                <option value="NO_SHOW">No-show</option>
+                <option value="SCHEDULED">{t("statusScheduled")}</option>
+                <option value="COMPLETED">{t("statusCompleted")}</option>
+                <option value="CANCELLED">{t("statusCancelled")}</option>
+                <option value="NO_SHOW">{t("statusNoShow")}</option>
               </select>
             </div>
           )}
 
           {/* Notes */}
           <div className="space-y-1.5">
-            <Label htmlFor="bk-notes">Notes (optional)</Label>
+            <Label htmlFor="bk-notes">{t("notes")}</Label>
             <Textarea
               id="bk-notes"
               name="notes"
@@ -387,14 +390,14 @@ export function BookingDialog({
               />
             )}
             <DialogClose render={<Button variant="outline" type="button" />}>
-              Cancel
+              {tCommon("cancel")}
             </DialogClose>
             <Button
               type="submit"
               disabled={isPending}
               data-testid="booking-save"
             >
-              {isPending ? "Saving…" : "Save"}
+              {isPending ? tCommon("saving") : tCommon("save")}
             </Button>
           </DialogFooter>
         </form>

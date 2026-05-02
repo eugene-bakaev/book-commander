@@ -3,6 +3,7 @@ import Link from "next/link";
 import { serverGraphQLClient } from "@/lib/graphql-client";
 import { dayWindowInTz, fallbackTz } from "@/lib/calendar-tz";
 import { BookingRow, dateStr } from "@/components/BookingRow";
+import { getTranslations } from "next-intl/server";
 
 type BookingStatus = "SCHEDULED" | "COMPLETED" | "CANCELLED" | "NO_SHOW";
 
@@ -57,6 +58,7 @@ const CUSTOMERS_QUERY = /* GraphQL */ `
 `;
 
 export default async function DashboardPage() {
+  const t = await getTranslations("dashboard");
   const jar = await cookies();
   const tz = jar.get("tz")?.value ?? fallbackTz();
   const now = new Date();
@@ -109,12 +111,12 @@ export default async function DashboardPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6 p-4 md:p-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold">Dashboard</h1>
+        <h1 className="text-xl font-semibold">{t("title")}</h1>
         <Link
           href="/calendar"
           className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary/90"
         >
-          + Add booking
+          {t("addBooking")}
         </Link>
       </div>
 
@@ -124,21 +126,21 @@ export default async function DashboardPage() {
           className="rounded-lg border bg-card p-4"
           data-testid="dashboard-stat-today"
         >
-          <p className="text-sm text-muted-foreground">Today&apos;s bookings</p>
+          <p className="text-sm text-muted-foreground">{t("todaysBookings")}</p>
           <p className="mt-1 text-3xl font-bold">{todayActive}</p>
         </div>
         <div
           className="rounded-lg border bg-card p-4"
           data-testid="dashboard-stat-week"
         >
-          <p className="text-sm text-muted-foreground">This week</p>
+          <p className="text-sm text-muted-foreground">{t("thisWeek")}</p>
           <p className="mt-1 text-3xl font-bold">{weekActive}</p>
         </div>
         <div
           className="rounded-lg border bg-card p-4"
           data-testid="dashboard-stat-customers"
         >
-          <p className="text-sm text-muted-foreground">Total customers</p>
+          <p className="text-sm text-muted-foreground">{t("totalCustomers")}</p>
           <p className="mt-1 text-3xl font-bold">{customerCount}</p>
         </div>
       </div>
@@ -146,17 +148,17 @@ export default async function DashboardPage() {
       {/* Upcoming bookings */}
       <div>
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="font-medium">Upcoming bookings</h2>
+          <h2 className="font-medium">{t("upcomingBookings")}</h2>
           <Link href="/calendar" className="text-sm text-muted-foreground hover:underline">
-            View calendar →
+            {t("viewCalendar")}
           </Link>
         </div>
 
         {upcomingBookings.length === 0 ? (
           <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
-            No upcoming bookings.{" "}
+            {t("noUpcoming")}{" "}
             <Link href="/calendar" className="underline">
-              Add one
+              {t("addOne")}
             </Link>
           </p>
         ) : (
@@ -178,12 +180,12 @@ export default async function DashboardPage() {
 
       <div>
         <div className="mb-3">
-          <h2 className="font-medium">Past bookings</h2>
+          <h2 className="font-medium">{t("pastBookings")}</h2>
         </div>
 
         {pastBookings.length === 0 ? (
           <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
-            No past bookings.
+            {t("noPast")}
           </p>
         ) : (
           <ul className="space-y-2">

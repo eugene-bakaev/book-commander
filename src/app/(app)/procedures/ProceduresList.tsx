@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { ProcedureDialog } from "@/components/ProcedureDialog";
 import { DeleteProcedureButton } from "@/components/DeleteProcedureButton";
 import type { ActionResult, deleteProcedureAction } from "./actions";
+import { useTranslations } from "next-intl";
 
 type Procedure = { id: string; name: string; price: number | null };
 
@@ -26,6 +27,8 @@ export function ProceduresList({
   updateAction,
   deleteAction,
 }: Props) {
+  const t = useTranslations("procedures");
+  const tCommon = useTranslations("common");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<Procedure | null>(null);
 
@@ -47,17 +50,17 @@ export function ProceduresList({
   return (
     <>
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold">Procedures</h1>
+        <h1 className="text-xl font-semibold">{t("title")}</h1>
         <Button size="sm" onClick={openAdd} data-testid="procedure-add">
-          Add procedure
+          {t("addProcedure")}
         </Button>
       </div>
 
       {procedures.length === 0 ? (
         <div className="mt-8 flex flex-col items-center gap-4 text-center">
-          <p className="text-sm text-muted-foreground">No procedures yet.</p>
+          <p className="text-sm text-muted-foreground">{t("noProcedures")}</p>
           <Button onClick={openAdd} data-testid="procedure-add-empty">
-            Add your first procedure
+            {t("addFirst")}
           </Button>
         </div>
       ) : (
@@ -83,7 +86,7 @@ export function ProceduresList({
                   onClick={() => openEdit(p)}
                   data-testid="procedure-edit"
                 >
-                  Edit
+                  {tCommon("edit")}
                 </Button>
                 <DeleteProcedureButton id={p.id} name={p.name} deleteAction={deleteAction} />
               </div>

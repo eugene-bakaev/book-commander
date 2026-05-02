@@ -1,7 +1,9 @@
 import { signIn } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
+import { getTranslations } from "next-intl/server";
 
-export function SignInButton() {
+export async function SignInButton() {
+  const t = await getTranslations("auth");
   return (
     <form
       action={async () => {
@@ -10,7 +12,7 @@ export function SignInButton() {
       }}
     >
       <Button type="submit" className="w-full" size="lg">
-        Continue with Google
+        {t("continueWithGoogle")}
       </Button>
     </form>
   );

@@ -20,6 +20,7 @@ import type {
   deleteCustomerWithResultAction,
   updateCustomerAction,
 } from "@/app/(app)/customers/actions";
+import { useTranslations } from "next-intl";
 
 type Customer = {
   id: string;
@@ -41,6 +42,8 @@ export function CustomerDetailActions({
   updateAction,
   deleteAction,
 }: Props) {
+  const t = useTranslations("customers");
+  const tCommon = useTranslations("common");
   const router = useRouter();
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -66,7 +69,7 @@ export function CustomerDetailActions({
           onClick={() => setEditOpen(true)}
           data-testid="customer-edit-button"
         >
-          Edit
+          {tCommon("edit")}
         </Button>
         <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
           <AlertDialogTrigger
@@ -78,14 +81,13 @@ export function CustomerDetailActions({
               />
             }
           >
-            Delete
+            {tCommon("delete")}
           </AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Delete {customer.name}?</AlertDialogTitle>
+              <AlertDialogTitle>{t("deleteTitle", { name: customer.name })}</AlertDialogTitle>
               <AlertDialogDescription>
-                This will permanently remove this customer. This action cannot
-                be undone.
+                {t("deleteWarn")}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <form action={deleteFormAction}>
@@ -99,13 +101,13 @@ export function CustomerDetailActions({
                 </p>
               )}
               <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogCancel>{tCommon("cancel")}</AlertDialogCancel>
                 <Button
                   type="submit"
                   variant="destructive"
                   disabled={deletePending}
                 >
-                  {deletePending ? "Deleting…" : "Delete"}
+                  {deletePending ? tCommon("deleting") : tCommon("delete")}
                 </Button>
               </AlertDialogFooter>
             </form>

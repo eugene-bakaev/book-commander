@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { ActionResult } from "@/app/(app)/customers/actions";
+import { useTranslations } from "next-intl";
 
 type Customer = {
   id: string;
@@ -37,6 +38,8 @@ export function CustomerDialog({
   createAction,
   updateAction,
 }: Props) {
+  const t = useTranslations("customers");
+  const tCommon = useTranslations("common");
   const isEdit = customer !== null;
   const action = isEdit ? updateAction : createAction;
   const [state, formAction, isPending] = useActionState(action, null);
@@ -59,12 +62,12 @@ export function CustomerDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{isEdit ? "Edit customer" : "Add customer"}</DialogTitle>
+          <DialogTitle>{isEdit ? t("editCustomer") : t("addCustomer")}</DialogTitle>
         </DialogHeader>
         <form ref={formRef} action={formAction} noValidate className="space-y-4">
           {isEdit && <input type="hidden" name="id" value={customer.id} />}
           <div className="space-y-1.5">
-            <Label htmlFor="cust-name">Customer name</Label>
+            <Label htmlFor="cust-name">{t("nameLabel")}</Label>
             <Input
               id="cust-name"
               name="name"
@@ -72,38 +75,38 @@ export function CustomerDialog({
               autoFocus
               autoComplete="name"
               defaultValue={customer?.name ?? ""}
-              placeholder="e.g. Jane Doe"
+              placeholder={t("namePlaceholder")}
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="cust-phone">Customer phone (optional)</Label>
+            <Label htmlFor="cust-phone">{t("phoneLabel")}</Label>
             <Input
               id="cust-phone"
               name="phone"
               type="tel"
               autoComplete="tel"
               defaultValue={customer?.phone ?? ""}
-              placeholder="e.g. +1 555 0100"
+              placeholder={t("phonePlaceholder")}
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="cust-notes">Customer notes (optional)</Label>
+            <Label htmlFor="cust-notes">{t("notesLabel")}</Label>
             <Textarea
               id="cust-notes"
               name="notes"
               autoComplete="off"
               rows={4}
               defaultValue={customer?.notes ?? ""}
-              placeholder="e.g. Allergic to acrylic"
+              placeholder={t("notesPlaceholder")}
             />
           </div>
           {state && !state.ok && (
             <p className="text-sm text-destructive">{state.error}</p>
           )}
           <DialogFooter>
-            <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
+            <DialogClose render={<Button variant="outline" />}>{tCommon("cancel")}</DialogClose>
             <Button type="submit" disabled={isPending}>
-              {isPending ? "Saving…" : "Save"}
+              {isPending ? tCommon("saving") : tCommon("save")}
             </Button>
           </DialogFooter>
         </form>
