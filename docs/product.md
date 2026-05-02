@@ -34,6 +34,7 @@ today.
 | Customers | List with phone + notes, full detail page with stats and booking history |
 | Procedures | Name + optional price; full CRUD |
 | Auth-aware nav | Bottom tab bar on mobile, side nav on desktop, account dropdown with sign-out |
+| i18n | UI strings in English and Ukrainian; locale switcher in the account dropdown; UAH currency formatted via `Intl.NumberFormat` |
 
 ## Out of scope (for now)
 
@@ -49,7 +50,6 @@ Captured here so future agents don't accidentally re-litigate decisions:
 - **No audit log / booking history.** Edits overwrite.
 - **No PWA install polish, no offline mode**, beyond what Next.js gives
   for free.
-- **No internationalization.** UAH currency, English labels hardcoded.
 
 These are explicit deferrals, not bugs. Most of them are listed under
 "Open Questions / Future Work" in the relevant `docs/superpowers/specs/`
