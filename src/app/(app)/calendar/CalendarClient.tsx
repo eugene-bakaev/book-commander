@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useFormatter } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { DayTimeline } from "./DayTimeline";
@@ -69,6 +69,7 @@ export function CalendarClient({
 }: Props) {
   const router = useRouter();
   const fmt = useFormatter();
+  const t = useTranslations("calendar");
   const [dialogOpen, setDialogOpen] = useState(() => !!initialCustomerId);
   const [editing, setEditing] = useState<BookingRow | null>(null);
   const [prefillStartsAt, setPrefillStartsAt] = useState<string | null>(null);
@@ -141,9 +142,9 @@ export function CalendarClient({
   return (
     <>
       <header className="flex items-center justify-between gap-3">
-        <h1 className="text-xl font-semibold">Calendar</h1>
+        <h1 className="text-xl font-semibold">{t("title")}</h1>
         <Button size="sm" onClick={() => openAdd()} data-testid="booking-add">
-          Add booking
+          {t("addBooking")}
         </Button>
       </header>
 
@@ -154,7 +155,7 @@ export function CalendarClient({
           onClick={() => navigate(-1)}
           data-testid="calendar-prev"
         >
-          ‹ Prev
+          {t("prev")}
         </Button>
         <Button
           variant="ghost"
@@ -162,7 +163,7 @@ export function CalendarClient({
           onClick={navigateToday}
           data-testid="calendar-today"
         >
-          Today
+          {t("today")}
         </Button>
         <Button
           variant="ghost"
@@ -170,7 +171,7 @@ export function CalendarClient({
           onClick={() => navigate(1)}
           data-testid="calendar-next"
         >
-          Next ›
+          {t("next")}
         </Button>
         <label className="ml-auto cursor-pointer text-sm font-medium" data-testid="calendar-date-label">
           {dateLabel}

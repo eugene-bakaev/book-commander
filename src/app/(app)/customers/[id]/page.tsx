@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getFormatter } from "next-intl/server";
+import { getFormatter, getTranslations } from "next-intl/server";
 import { serverGraphQLClient } from "@/lib/graphql-client";
 import { BookingRow, dateStr } from "@/components/BookingRow";
 import {
@@ -107,6 +107,7 @@ export default async function CustomerDetailPage({
 
   const client = await serverGraphQLClient();
   const fmt = await getFormatter();
+  const t = await getTranslations("customers");
   const data = await client.request<Result>(QUERY, { id, pastTake });
 
   if (!data.customer) notFound();
@@ -129,7 +130,7 @@ export default async function CustomerDetailPage({
           href="/customers"
           className="text-sm text-muted-foreground hover:underline"
         >
-          ← Customers
+          {t("backLink")}
         </Link>
         <CustomerDetailActions
           customer={{ id: c.id, name: c.name, phone: c.phone, notes: c.notes }}
@@ -155,37 +156,37 @@ export default async function CustomerDetailPage({
             data-testid="customer-add-booking"
             className="shrink-0 rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary/90"
           >
-            + Add booking
+            {t("addBooking")}
           </Link>
         </div>
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         <div className="rounded-lg border bg-card p-3" data-testid="customer-stat-total">
-          <p className="text-xs text-muted-foreground">Total bookings</p>
+          <p className="text-xs text-muted-foreground">{t("totalBookings")}</p>
           <p className="mt-1 text-2xl font-bold">{c.stats.totalBookings}</p>
         </div>
         <div className="rounded-lg border bg-card p-3" data-testid="customer-stat-completed">
-          <p className="text-xs text-muted-foreground">Completed</p>
+          <p className="text-xs text-muted-foreground">{t("completed")}</p>
           <p className="mt-1 text-2xl font-bold">{c.stats.completedBookings}</p>
         </div>
         <div className="rounded-lg border bg-card p-3" data-testid="customer-stat-noshows">
-          <p className="text-xs text-muted-foreground">No-shows / cancelled</p>
+          <p className="text-xs text-muted-foreground">{t("noShowsCancelled")}</p>
           <p className="mt-1 text-2xl font-bold">{noShowsAndCancelled}</p>
         </div>
         <div className="rounded-lg border bg-card p-3" data-testid="customer-stat-visits">
-          <p className="text-xs text-muted-foreground">Visits</p>
+          <p className="text-xs text-muted-foreground">{t("visits")}</p>
           <p className="mt-1 text-sm">
-            <span className="text-muted-foreground">Last:</span>{" "}
+            <span className="text-muted-foreground">{t("last")}</span>{" "}
             <span className="font-medium">{formatVisitDate(c.stats.lastVisit)}</span>
           </p>
           <p className="text-sm">
-            <span className="text-muted-foreground">Next:</span>{" "}
+            <span className="text-muted-foreground">{t("next")}</span>{" "}
             <span className="font-medium">{formatVisitDate(c.stats.nextVisit)}</span>
           </p>
         </div>
         <div className="rounded-lg border bg-card p-3" data-testid="customer-stat-spent">
-          <p className="text-xs text-muted-foreground">Total spent</p>
+          <p className="text-xs text-muted-foreground">{t("totalSpent")}</p>
           <p className="mt-1 text-2xl font-bold">
             {fmt.number(c.stats.totalSpent, { style: "currency", currency: "UAH" })}
           </p>
@@ -193,10 +194,10 @@ export default async function CustomerDetailPage({
       </div>
 
       <div>
-        <h2 className="mb-3 font-medium">Upcoming ({c.upcomingBookings.length})</h2>
+        <h2 className="mb-3 font-medium">{t("upcoming", { count: c.upcomingBookings.length })}</h2>
         {c.upcomingBookings.length === 0 ? (
           <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
-            No upcoming bookings.
+            {t("noUpcoming")}
           </p>
         ) : (
           <ul className="space-y-2">
@@ -215,10 +216,10 @@ export default async function CustomerDetailPage({
       </div>
 
       <div>
-        <h2 className="mb-3 font-medium">Past ({c.stats.pastBookingsCount})</h2>
+        <h2 className="mb-3 font-medium">{t("past", { count: c.stats.pastBookingsCount })}</h2>
         {c.pastBookings.length === 0 ? (
           <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
-            No past bookings.
+            {t("noPast")}
           </p>
         ) : (
           <>
@@ -241,7 +242,7 @@ export default async function CustomerDetailPage({
                   data-testid="customer-show-more"
                   className="text-sm text-muted-foreground hover:underline"
                 >
-                  Show {PAST_PAGE_SIZE} more
+                  {t("showMore", { n: PAST_PAGE_SIZE })}
                 </Link>
               </div>
             )}

@@ -38,6 +38,10 @@
     "noPast": "No past bookings."
   },
   "calendar": {
+    "title": "Calendar",
+    "prev": "‹ Prev",
+    "today": "Today",
+    "next": "Next ›",
     "addBooking": "Add booking",
     "editBooking": "Edit booking",
     "customer": "Customer",
@@ -83,7 +87,20 @@
     "pastBookings": "Past bookings",
     "lastVisit": "Last visit",
     "nextVisit": "Next visit",
-    "totalSpent": "Total spent"
+    "totalSpent": "Total spent",
+    "backLink": "← Customers",
+    "addBooking": "+ Add booking",
+    "totalBookings": "Total bookings",
+    "completed": "Completed",
+    "noShowsCancelled": "No-shows / cancelled",
+    "visits": "Visits",
+    "last": "Last:",
+    "next": "Next:",
+    "upcoming": "Upcoming ({count})",
+    "past": "Past ({count})",
+    "noUpcoming": "No upcoming bookings.",
+    "noPast": "No past bookings.",
+    "showMore": "Show {n} more"
   },
   "procedures": {
     "title": "Procedures",
@@ -94,7 +111,9 @@
     "namePlaceholder": "e.g. Manicure",
     "pricePlaceholder": "e.g. 500",
     "noProcedures": "No procedures yet.",
-    "addFirst": "Add your first procedure"
+    "addFirst": "Add your first procedure",
+    "deleteTitle": "Delete {name}?",
+    "deleteWarn": "This will permanently remove this procedure. This action cannot be undone."
   },
   "errors": {
     "nameRequired": "Name is required",

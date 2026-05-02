@@ -38,6 +38,10 @@
     "noPast": "Минулих записів немає."
   },
   "calendar": {
+    "title": "Календар",
+    "prev": "‹ Назад",
+    "today": "Сьогодні",
+    "next": "Далі ›",
     "addBooking": "Додати запис",
     "editBooking": "Редагувати запис",
     "customer": "Клієнт",
@@ -83,7 +87,20 @@
     "pastBookings": "Минулі записи",
     "lastVisit": "Останній візит",
     "nextVisit": "Наступний візит",
-    "totalSpent": "Всього витрачено"
+    "totalSpent": "Всього витрачено",
+    "backLink": "← Клієнти",
+    "addBooking": "+ Додати запис",
+    "totalBookings": "Всього записів",
+    "completed": "Виконано",
+    "noShowsCancelled": "Не з'явився / Скасовано",
+    "visits": "Візити",
+    "last": "Останній:",
+    "next": "Наступний:",
+    "upcoming": "Майбутні ({count})",
+    "past": "Минулі ({count})",
+    "noUpcoming": "Майбутніх записів немає.",
+    "noPast": "Минулих записів немає.",
+    "showMore": "Показати ще {n}"
   },
   "procedures": {
     "title": "Процедури",
@@ -94,7 +111,9 @@
     "namePlaceholder": "напр. Манікюр",
     "pricePlaceholder": "напр. 500",
     "noProcedures": "Процедур ще немає.",
-    "addFirst": "Додайте першу процедуру"
+    "addFirst": "Додайте першу процедуру",
+    "deleteTitle": "Видалити {name}?",
+    "deleteWarn": "Це назавжди видалить цю процедуру. Дію не можна скасувати."
   },
   "errors": {
     "nameRequired": "Ім'я є обов'язковим",
