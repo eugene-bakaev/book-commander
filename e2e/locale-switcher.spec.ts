@@ -1,7 +1,8 @@
 import { expect, test } from "./fixtures";
 
 test.describe("locale switcher", () => {
-  test.beforeEach(async ({ signInAs }) => {
+  test.beforeEach(async ({ page, context, signInAs }) => {
+    await context.clearCookies();
     await signInAs("switcher-test@example.com", "Switcher Test");
   });
 
