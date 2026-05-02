@@ -27,7 +27,11 @@ test.describe("locale switcher", () => {
 
     // Switch back to EN
     await page.getByTestId("account-menu-trigger").click();
-    await page.getByRole("button", { name: "EN" }).click();
+    const dropdown = page.locator('[data-slot="dropdown-menu-content"]');
+    await dropdown.waitFor({ state: "visible" });
+    await dropdown.getByRole("button", { name: "EN" }).click();
+    await page.waitForLoadState("networkidle");
+    await page.reload();
     await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
   });
 });

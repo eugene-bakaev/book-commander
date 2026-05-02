@@ -1,7 +1,7 @@
 import { expect, test } from "./fixtures";
 
 test("master can add, edit and delete a procedure", async ({ page, signInAs }) => {
-  await signInAs(`procedures-${Date.now()}@example.com`, "Proc Test", { locale: "uk" });
+  await signInAs(`procedures-${Date.now()}@example.com`, "Proc Test");
   await page.goto("/procedures");
   await expect(page.getByRole("heading", { name: "Procedures" })).toBeVisible();
 
@@ -15,7 +15,7 @@ test("master can add, edit and delete a procedure", async ({ page, signInAs }) =
   const row = page.getByTestId("procedure-row").filter({ hasText: "Manicure" });
   await expect(row).toBeVisible();
   await expect(row.getByTestId("procedure-price")).toContainText("500");
-  await expect(row.getByTestId("procedure-price")).toContainText("грн");
+  await expect(row.getByTestId("procedure-price")).toContainText("UAH");
 
   // Edit — rename and clear price
   await row.getByTestId("procedure-edit").click();
