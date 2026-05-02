@@ -1,4 +1,4 @@
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations } from "next-intl/server";
 
 type BookingStatus = "SCHEDULED" | "COMPLETED" | "CANCELLED" | "NO_SHOW";
 
@@ -15,13 +15,6 @@ export function dateStr(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-export function formatBookingTime(startsAt: string, todayStr: string): string {
-  const d = new Date(startsAt);
-  const time = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-  if (dateStr(d) === todayStr) return time;
-  const datePart = d.toLocaleDateString([], { month: "short", day: "numeric" });
-  return `${datePart} · ${time}`;
-}
 
 export function statusBadgeClass(status: BookingStatus): string {
   switch (status) {
@@ -41,6 +34,13 @@ export async function BookingRow({
   testId,
 }: Props) {
   const t = await getTranslations("calendar");
+  const fmt = await getFormatter();
+  const d = new Date(startsAt);
+  const timeStr = fmt.dateTime(d, { hour: "2-digit", minute: "2-digit" });
+  const timeLabel =
+    dateStr(d) === todayStr
+      ? timeStr
+      : `${fmt.dateTime(d, { month: "short", day: "numeric" })} · ${timeStr}`;
 
   function statusLabel(s: BookingStatus): string {
     switch (s) {
@@ -58,7 +58,7 @@ export async function BookingRow({
     >
       <div className="flex items-center gap-4">
         <span className="w-28 font-mono text-xs tabular-nums text-muted-foreground">
-          {formatBookingTime(startsAt, todayStr)}
+          {timeLabel}
         </span>
         <div>
           {customerName != null && (

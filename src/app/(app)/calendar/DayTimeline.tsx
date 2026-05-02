@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useRef } from "react";
+import { useFormatter } from "next-intl";
 import type { BookingRow } from "./CalendarClient";
 
 const TIMELINE_START_HOUR = 8;
@@ -175,6 +176,7 @@ function procedureLabel(booking: BookingRow): string {
 
 export function DayTimeline({ bookings, dateStr, onEditBooking, onCreateAtSlot }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const fmt = useFormatter();
 
   const layouts = useMemo(
     () => (dateStr ? layout(bookings, dateStr) : []),
@@ -237,7 +239,7 @@ export function DayTimeline({ bookings, dateStr, onEditBooking, onCreateAtSlot }
                 data-booking-id={b.id}
               >
                 <span className="line-through">
-                  {new Date(b.startsAt).toLocaleTimeString([], {
+                  {fmt.dateTime(new Date(b.startsAt), {
                     hour: "2-digit",
                     minute: "2-digit",
                   })}{" "}
@@ -306,7 +308,7 @@ export function DayTimeline({ bookings, dateStr, onEditBooking, onCreateAtSlot }
               >
                 <div className="font-medium">
                   {clipTop && "↑ "}
-                  {new Date(booking.startsAt).toLocaleTimeString([], {
+                  {fmt.dateTime(new Date(booking.startsAt), {
                     hour: "2-digit",
                     minute: "2-digit",
                   })}

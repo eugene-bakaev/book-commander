@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getFormatter } from "next-intl/server";
 import { serverGraphQLClient } from "@/lib/graphql-client";
 import { BookingRow, dateStr } from "@/components/BookingRow";
 import {
@@ -89,19 +90,6 @@ function parsePastTake(raw: string | string[] | undefined): number {
   return Math.min(n, MAX_PAST_TAKE);
 }
 
-function formatVisitDate(iso: string | null): string {
-  if (!iso) return "—";
-  return new Date(iso).toLocaleDateString([], {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-}
-
-const currencyFmt = new Intl.NumberFormat("uk-UA", {
-  style: "currency",
-  currency: "UAH",
-});
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 type RouteParams = Promise<{ id: string }>;
@@ -118,9 +106,15 @@ export default async function CustomerDetailPage({
   const pastTake = parsePastTake(sp.past);
 
   const client = await serverGraphQLClient();
+  const fmt = await getFormatter();
   const data = await client.request<Result>(QUERY, { id, pastTake });
 
   if (!data.customer) notFound();
+
+  function formatVisitDate(iso: string | null): string {
+    if (!iso) return "—";
+    return fmt.dateTime(new Date(iso), { month: "short", day: "numeric", year: "numeric" });
+  }
 
   const c = data.customer;
   const today = dateStr(new Date());
@@ -193,7 +187,7 @@ export default async function CustomerDetailPage({
         <div className="rounded-lg border bg-card p-3" data-testid="customer-stat-spent">
           <p className="text-xs text-muted-foreground">Total spent</p>
           <p className="mt-1 text-2xl font-bold">
-            {currencyFmt.format(c.stats.totalSpent)}
+            {fmt.number(c.stats.totalSpent, { style: "currency", currency: "UAH" })}
           </p>
         </div>
       </div>

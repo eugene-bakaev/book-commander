@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { ProcedureDialog } from "@/components/ProcedureDialog";
 import { DeleteProcedureButton } from "@/components/DeleteProcedureButton";
 import type { ActionResult, deleteProcedureAction } from "./actions";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 
 type Procedure = { id: string; name: string; price: number | null };
 
@@ -16,11 +16,6 @@ type Props = {
   deleteAction: typeof deleteProcedureAction;
 };
 
-const currencyFmt = new Intl.NumberFormat("uk-UA", {
-  style: "currency",
-  currency: "UAH",
-});
-
 export function ProceduresList({
   procedures,
   createAction,
@@ -29,6 +24,7 @@ export function ProceduresList({
 }: Props) {
   const t = useTranslations("procedures");
   const tCommon = useTranslations("common");
+  const fmt = useFormatter();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<Procedure | null>(null);
 
@@ -76,7 +72,7 @@ export function ProceduresList({
                   {p.name}
                 </span>
                 <span className="text-sm text-muted-foreground" data-testid="procedure-price">
-                  {p.price != null ? currencyFmt.format(p.price) : "—"}
+                  {p.price != null ? fmt.number(p.price, { style: "currency", currency: "UAH" }) : "—"}
                 </span>
               </div>
               <div className="flex shrink-0 items-center gap-1">

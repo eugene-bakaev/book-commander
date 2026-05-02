@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useFormatter } from "next-intl";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { DayTimeline } from "./DayTimeline";
@@ -28,7 +29,6 @@ export type BookingRow = {
 type Props = {
   date: string | null;
   tz: string;
-  locale: string;
   bookings: BookingRow[];
   customers: { id: string; name: string }[];
   procedures: { id: string; name: string }[];
@@ -55,21 +55,10 @@ function shiftDateStr(dateStr: string, deltaDays: number): string {
   return `${yy}-${mm}-${dd}`;
 }
 
-function formatDateLabel(dateStr: string, locale: string): string {
-  const [y, m, d] = dateStr.split("-").map(Number);
-  const date = new Date(y!, m! - 1, d!);
-  return new Intl.DateTimeFormat(locale, {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  }).format(date);
-}
 
 export function CalendarClient({
   date,
   tz,
-  locale,
   bookings,
   customers,
   procedures,
@@ -79,6 +68,7 @@ export function CalendarClient({
   initialCustomerId,
 }: Props) {
   const router = useRouter();
+  const fmt = useFormatter();
   const [dialogOpen, setDialogOpen] = useState(() => !!initialCustomerId);
   const [editing, setEditing] = useState<BookingRow | null>(null);
   const [prefillStartsAt, setPrefillStartsAt] = useState<string | null>(null);
@@ -86,12 +76,8 @@ export function CalendarClient({
     () => initialCustomerId,
   );
 
-  // First mount: set `tz` + `locale` cookies and push today's date to the URL.
+  // First mount: set `tz` cookie and push today's date to the URL.
   useEffect(() => {
-    const browserLocale = navigator.language || "uk";
-    if (browserLocale !== locale) {
-      document.cookie = `locale=${encodeURIComponent(browserLocale)}; path=/; max-age=${60 * 60 * 24 * 365}; SameSite=Lax`;
-    }
     if (date == null) {
       const browserTz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
       document.cookie = `tz=${encodeURIComponent(browserTz)}; path=/; max-age=${60 * 60 * 24 * 365}; SameSite=Lax`;
@@ -102,12 +88,21 @@ export function CalendarClient({
         document.cookie = `tz=${encodeURIComponent(browserTz)}; path=/; max-age=${60 * 60 * 24 * 365}; SameSite=Lax`;
         router.refresh();
       }
-    } else if (browserLocale !== locale) {
-      router.refresh();
     }
-  }, [date, tz, locale, router]);
+  }, [date, tz, router]);
 
-  const dateLabel = useMemo(() => (date ? formatDateLabel(date, locale) : ""), [date, locale]);
+  const dateLabel = useMemo(
+    () =>
+      date
+        ? fmt.dateTime(new Date(date + "T12:00:00"), {
+            weekday: "short",
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+          })
+        : "",
+    [date, fmt],
+  );
 
   function navigate(deltaDays: number) {
     if (!date) return;

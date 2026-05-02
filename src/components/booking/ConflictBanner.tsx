@@ -1,5 +1,6 @@
 "use client";
 
+import { useFormatter } from "next-intl";
 import { Button } from "@/components/ui/button";
 import type { ConflictSummary } from "@/app/(app)/calendar/actions";
 
@@ -9,6 +10,7 @@ type Props = {
 };
 
 export function ConflictBanner({ conflicts, onConfirm }: Props) {
+  const fmt = useFormatter();
   return (
     <div
       data-testid="booking-conflict-banner"
@@ -18,7 +20,7 @@ export function ConflictBanner({ conflicts, onConfirm }: Props) {
       <ul className="mt-1 space-y-0.5 text-xs">
         {conflicts.map((c) => {
           const start = new Date(c.startsAt);
-          const startLabel = start.toLocaleTimeString([], {
+          const startLabel = fmt.dateTime(start, {
             hour: "2-digit",
             minute: "2-digit",
           });
