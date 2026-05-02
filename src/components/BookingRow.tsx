@@ -37,10 +37,8 @@ export async function BookingRow({
   const fmt = await getFormatter();
   const d = new Date(startsAt);
   const timeStr = fmt.dateTime(d, { hour: "2-digit", minute: "2-digit" });
-  const timeLabel =
-    dateStr(d) === todayStr
-      ? timeStr
-      : `${fmt.dateTime(d, { month: "short", day: "numeric" })} · ${timeStr}`;
+  const isToday = dateStr(d) === todayStr;
+  const dateLabel = isToday ? null : fmt.dateTime(d, { month: "short", day: "numeric" });
 
   function statusLabel(s: BookingStatus): string {
     switch (s) {
@@ -57,9 +55,10 @@ export async function BookingRow({
       className="flex items-center justify-between rounded-lg border px-4 py-3 text-sm"
     >
       <div className="flex items-center gap-4">
-        <span className="w-28 font-mono text-xs tabular-nums text-muted-foreground">
-          {timeLabel}
-        </span>
+        <div className="w-20 font-mono text-xs tabular-nums text-muted-foreground">
+          {dateLabel && <div>{dateLabel}</div>}
+          <div>{timeStr}</div>
+        </div>
         <div>
           {customerName != null && (
             <>
