@@ -13,7 +13,7 @@ test.describe("locale switcher", () => {
     await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
 
     // Open account menu
-    await page.getByRole("button", { name: "Account menu" }).click();
+    await page.getByTestId("account-menu-trigger").click();
 
     // Click UK
     await page.getByRole("button", { name: "UK" }).click();
@@ -26,7 +26,7 @@ test.describe("locale switcher", () => {
     await expect(page.getByRole("heading", { name: "Панель" })).toBeVisible();
 
     // Switch back to EN
-    await page.getByRole("button", { name: "Account menu" }).click();
+    await page.getByTestId("account-menu-trigger").click();
     await page.getByRole("button", { name: "EN" }).click();
     await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
   });

@@ -32,7 +32,7 @@ export async function AppShell({ workspaceName, userName, userImage, children }:
       <header className="flex h-14 items-center justify-between border-b px-4">
         <div className="text-sm font-medium">{workspaceName}</div>
         <DropdownMenu>
-          <DropdownMenuTrigger aria-label={t("menuLabel")}>
+          <DropdownMenuTrigger aria-label={t("menuLabel")} data-testid="account-menu-trigger">
             <Avatar className="h-8 w-8">
               {userImage ? <AvatarImage src={userImage} alt="" /> : null}
               <AvatarFallback>{initial}</AvatarFallback>

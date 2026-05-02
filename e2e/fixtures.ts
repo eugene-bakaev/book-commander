@@ -4,8 +4,10 @@ import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
+type SignInOptions = { locale?: "en" | "uk" };
+
 type Fixtures = {
-  signInAs: (email: string, name: string) => Promise<{ userId: string; workspaceId: string }>;
+  signInAs: (email: string, name: string, options?: SignInOptions) => Promise<{ userId: string; workspaceId: string }>;
 };
 
 async function provisionTestUser(email: string, name: string) {
@@ -48,7 +50,7 @@ async function provisionTestUser(email: string, name: string) {
 
 export const test = base.extend<Fixtures>({
   signInAs: async ({ context }, use) => {
-    await use(async (email, name) => {
+    await use(async (email, name, options) => {
       const { userId, workspaceId } = await provisionTestUser(email, name);
 
       const sessionToken = randomBytes(32).toString("hex");
@@ -57,7 +59,7 @@ export const test = base.extend<Fixtures>({
         data: { sessionToken, userId, expires },
       });
 
-      await context.addCookies([
+      const cookies: { name: string; value: string; domain: string; path: string; httpOnly?: boolean; sameSite?: "Lax" | "None" | "Strict"; expires?: number }[] = [
         {
           name: "authjs.session-token",
           value: sessionToken,
@@ -67,7 +69,20 @@ export const test = base.extend<Fixtures>({
           sameSite: "Lax",
           expires: Math.floor(expires.getTime() / 1000),
         },
-      ]);
+      ];
+
+      if (options?.locale) {
+        cookies.push({
+          name: "locale",
+          value: options.locale,
+          domain: "localhost",
+          path: "/",
+          sameSite: "Lax",
+          expires: Math.floor(expires.getTime() / 1000),
+        });
+      }
+
+      await context.addCookies(cookies);
 
       return { userId, workspaceId };
     });

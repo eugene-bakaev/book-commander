@@ -1,7 +1,7 @@
 import { expect, test } from "./fixtures";
 
 test("master can add, edit and delete a procedure", async ({ page, signInAs }) => {
-  await signInAs(`procedures-${Date.now()}@example.com`, "Proc Test");
+  await signInAs(`procedures-${Date.now()}@example.com`, "Proc Test", { locale: "uk" });
   await page.goto("/procedures");
   await expect(page.getByRole("heading", { name: "Procedures" })).toBeVisible();
 
