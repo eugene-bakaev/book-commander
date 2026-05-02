@@ -3,7 +3,8 @@
     "dashboard": "Dashboard",
     "calendar": "Calendar",
     "customers": "Customers",
-    "procedures": "Procedures"
+    "procedures": "Procedures",
+    "primaryNav": "Primary navigation"
   },
   "auth": {
     "appTitle": "Book Commander",
@@ -59,7 +60,8 @@
     "conflictHint": "You can edit or delete it from the timeline if you change your mind.",
     "conflictAck": "OK, keep booking",
     "deleteTitle": "Delete booking?",
-    "deleteWarn": "This will permanently remove the booking with {customer}. This action cannot be undone."
+    "deleteWarn": "This will permanently remove the booking with {customer}. This action cannot be undone.",
+    "procedureN": "Procedure {n}"
   },
   "customers": {
     "title": "Customers",

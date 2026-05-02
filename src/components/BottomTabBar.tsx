@@ -18,7 +18,7 @@ export function BottomTabBar() {
   return (
     <nav
       className="fixed inset-x-0 bottom-0 z-40 flex h-16 items-stretch border-t bg-background md:hidden"
-      aria-label="Primary"
+      aria-label={t("primaryNav")}
     >
       {tabs.map(({ href, label, icon: Icon }) => {
         const active = pathname.startsWith(href);

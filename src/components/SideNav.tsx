@@ -18,7 +18,7 @@ export function SideNav() {
   return (
     <aside
       className="hidden w-56 shrink-0 border-r md:flex md:flex-col md:gap-1 md:py-4"
-      aria-label="Primary"
+      aria-label={t("primaryNav")}
     >
       {items.map(({ href, label, icon: Icon }) => {
         const active = pathname.startsWith(href);

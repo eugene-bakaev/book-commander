@@ -38,7 +38,6 @@ export async function AppShell({ workspaceName, userName, userImage, children }:
             </Avatar>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            {/* LocaleSwitcher will be mounted here in Task 6 */}
             <DropdownMenuSeparator />
             <form action={signOutAction}>
               <button

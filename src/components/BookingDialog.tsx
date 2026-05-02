@@ -256,7 +256,7 @@ export function BookingDialog({
                           ? "booking-procedure-select"
                           : "booking-procedure-select-extra"
                       }
-                      aria-label={`Procedure ${index + 1}`}
+                      aria-label={t("procedureN", { n: index + 1 })}
                       className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs"
                     >
                       <option value="" disabled>
