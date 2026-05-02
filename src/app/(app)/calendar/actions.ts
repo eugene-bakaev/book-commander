@@ -10,6 +10,7 @@ import {
   parseRequiredInt,
   parseRequiredString,
 } from "@/lib/server-actions";
+import type { ActionErrorResult } from "@/lib/server-actions";
 import { fallbackTz } from "@/lib/calendar-tz";
 import { ValidationError } from "@/lib/errors";
 import { createBooking, deleteBooking, updateBooking } from "@/lib/bookings";
@@ -22,7 +23,7 @@ export type ConflictSummary = {
 
 export type ActionResult =
   | { ok: true; conflicts: ConflictSummary[] }
-  | { ok: false; error: string };
+  | ActionErrorResult;
 
 function parseStatus(raw: FormDataEntryValue | null): BookingStatus | undefined {
   const value = raw == null ? "" : String(raw);
@@ -35,7 +36,7 @@ function parseStatus(raw: FormDataEntryValue | null): BookingStatus | undefined 
   ) {
     return value;
   }
-  throw new ValidationError("Invalid status");
+  throw new ValidationError("statusInvalid");
 }
 
 function parseProcedureIds(formData: FormData): string[] {
@@ -43,7 +44,7 @@ function parseProcedureIds(formData: FormData): string[] {
     .getAll("procedureIds")
     .map((value) => String(value).trim())
     .filter(Boolean);
-  if (ids.length === 0) throw new ValidationError("At least one procedure is required");
+  if (ids.length === 0) throw new ValidationError("bookingNoProcedure");
   return ids;
 }
 
@@ -53,10 +54,10 @@ export async function createBookingAction(
 ): Promise<ActionResult> {
   try {
     const tz = (await cookies()).get("tz")?.value ?? fallbackTz();
-    const customerId = parseRequiredString(formData.get("customerId"), "Customer");
+    const customerId = parseRequiredString(formData.get("customerId"), "customerRequired");
     const procedureIds = parseProcedureIds(formData);
-    const startsAt = parseRequiredDateInTz(formData.get("startsAt"), "Start time", tz);
-    const durationMinutes = parseRequiredInt(formData.get("durationMinutes"), "Duration");
+    const startsAt = parseRequiredDateInTz(formData.get("startsAt"), "startTimeRequired", "startTimeInvalid", tz);
+    const durationMinutes = parseRequiredInt(formData.get("durationMinutes"), "durationRequired", "durationInvalid");
     const notes = String(formData.get("notes") ?? "");
     const status = parseStatus(formData.get("status"));
 
@@ -88,11 +89,11 @@ export async function updateBookingAction(
 ): Promise<ActionResult> {
   try {
     const tz = (await cookies()).get("tz")?.value ?? fallbackTz();
-    const id = parseRequiredString(formData.get("id"), "Booking id");
-    const customerId = parseRequiredString(formData.get("customerId"), "Customer");
+    const id = parseRequiredString(formData.get("id"), "bookingIdRequired");
+    const customerId = parseRequiredString(formData.get("customerId"), "customerRequired");
     const procedureIds = parseProcedureIds(formData);
-    const startsAt = parseRequiredDateInTz(formData.get("startsAt"), "Start time", tz);
-    const durationMinutes = parseRequiredInt(formData.get("durationMinutes"), "Duration");
+    const startsAt = parseRequiredDateInTz(formData.get("startsAt"), "startTimeRequired", "startTimeInvalid", tz);
+    const durationMinutes = parseRequiredInt(formData.get("durationMinutes"), "durationRequired", "durationInvalid");
     const notes = String(formData.get("notes") ?? "");
     const status = parseStatus(formData.get("status"));
 

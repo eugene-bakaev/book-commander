@@ -6,14 +6,14 @@ const ACTIVE_STATUSES: BookingStatus[] = ["SCHEDULED", "COMPLETED"];
 
 function validateDuration(value: number): number {
   if (!Number.isInteger(value) || value < 1 || value > 1440) {
-    throw new ValidationError("Duration must be 1–1440 minutes");
+    throw new ValidationError("durationInvalid");
   }
   return value;
 }
 
 function validateStartsAt(value: Date): Date {
   if (!(value instanceof Date) || Number.isNaN(value.getTime())) {
-    throw new ValidationError("Start time is invalid");
+    throw new ValidationError("startTimeInvalid");
   }
   return value;
 }
@@ -23,7 +23,7 @@ function normalizeNotes(value: string | null | undefined): string | null | undef
   if (value === null) return null;
   const trimmed = value.trim();
   if (trimmed.length > 1000) {
-    throw new ValidationError("Notes is too long");
+    throw new ValidationError("notesTooLong", { max: 1000 });
   }
   return trimmed === "" ? null : trimmed;
 }
@@ -33,7 +33,7 @@ async function assertCustomerInWorkspace(ctx: GraphQLContext, customerId: string
     where: { id: customerId, workspaceId: ctx.workspaceId },
     select: { id: true },
   });
-  if (!c) throw new NotFoundError("Customer not found");
+  if (!c) throw new NotFoundError("customerNotFound");
 }
 
 async function assertProceduresInWorkspace(
@@ -41,7 +41,7 @@ async function assertProceduresInWorkspace(
   procedureIds: string[],
 ) {
   if (procedureIds.length === 0) {
-    throw new ValidationError("At least one procedure is required");
+    throw new ValidationError("bookingNoProcedure");
   }
 
   const uniqueIds = [...new Set(procedureIds)];
@@ -49,7 +49,7 @@ async function assertProceduresInWorkspace(
     where: { id: { in: uniqueIds }, workspaceId: ctx.workspaceId },
     select: { id: true },
   });
-  if (rows.length !== uniqueIds.length) throw new NotFoundError("Procedure not found");
+  if (rows.length !== uniqueIds.length) throw new NotFoundError("procedureNotFound");
 }
 
 export type BookingWithRelations = Booking & {
@@ -170,7 +170,7 @@ export async function updateBooking(
   const existing = await ctx.prisma.booking.findFirst({
     where: { id, workspaceId: ctx.workspaceId },
   });
-  if (!existing) throw new NotFoundError("Booking not found");
+  if (!existing) throw new NotFoundError("bookingNotFound");
 
   if (args.customerId !== undefined) {
     await assertCustomerInWorkspace(ctx, args.customerId);
@@ -216,6 +216,6 @@ export async function deleteBooking(ctx: GraphQLContext, id: string): Promise<tr
   const result = await ctx.prisma.booking.deleteMany({
     where: { id, workspaceId: ctx.workspaceId },
   });
-  if (result.count === 0) throw new NotFoundError("Booking not found");
+  if (result.count === 0) throw new NotFoundError("bookingNotFound");
   return true;
 }

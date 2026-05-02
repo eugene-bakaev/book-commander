@@ -4,15 +4,15 @@ import { NotFoundError, ValidationError } from "@/lib/errors";
 
 function validateName(name: string): string {
   const trimmed = name.trim();
-  if (!trimmed) throw new ValidationError("Name is required");
-  if (trimmed.length > 200) throw new ValidationError("Name is too long");
+  if (!trimmed) throw new ValidationError("nameRequired");
+  if (trimmed.length > 200) throw new ValidationError("nameTooLong", { max: 200 });
   return trimmed;
 }
 
 function validatePrice(price: number | null | undefined): number | null | undefined {
   if (price === undefined) return undefined;
   if (price === null) return null;
-  if (!Number.isFinite(price) || price < 0) throw new ValidationError("Price must be ≥ 0");
+  if (!Number.isFinite(price) || price < 0) throw new ValidationError("priceInvalid");
   return price;
 }
 
@@ -42,7 +42,7 @@ export async function updateProcedure(
   const existing = await ctx.prisma.procedure.findFirst({
     where: { id, workspaceId: ctx.workspaceId },
   });
-  if (!existing) throw new NotFoundError("Procedure not found");
+  if (!existing) throw new NotFoundError("procedureNotFound");
 
   const data: { name?: string; price?: number | null } = {};
   if (args.name !== undefined) data.name = validateName(args.name);
@@ -57,14 +57,14 @@ export async function deleteProcedure(ctx: GraphQLContext, id: string): Promise<
     where: { id, workspaceId: ctx.workspaceId },
     select: { id: true },
   });
-  if (!existing) throw new NotFoundError("Procedure not found");
+  if (!existing) throw new NotFoundError("procedureNotFound");
 
   try {
     await ctx.prisma.procedure.delete({ where: { id } });
     return true;
   } catch (err) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2003") {
-      throw new ValidationError("Procedure has bookings; cancel or delete them first");
+      throw new ValidationError("procedureHasBookings");
     }
     throw err;
   }

@@ -44,6 +44,7 @@ export function CustomerDetailActions({
 }: Props) {
   const t = useTranslations("customers");
   const tCommon = useTranslations("common");
+  const tErr = useTranslations("errors");
   const router = useRouter();
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -97,7 +98,7 @@ export function CustomerDetailActions({
                   className="mb-3 text-sm text-destructive"
                   data-testid="customer-delete-error"
                 >
-                  {deleteState.error}
+                  {tErr(deleteState.errorCode, deleteState.errorParams ?? {})}
                 </p>
               )}
               <AlertDialogFooter>

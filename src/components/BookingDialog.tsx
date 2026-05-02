@@ -105,6 +105,7 @@ export function BookingDialog({
   const tCommon = useTranslations("common");
   const tCustomers = useTranslations("customers");
   const tProc = useTranslations("procedures");
+  const tErr = useTranslations("errors");
   const router = useRouter();
   const isEdit = booking !== null;
   const action = isEdit ? updateAction : createAction;
@@ -379,7 +380,9 @@ export function BookingDialog({
           </div>
 
           {state && !state.ok && (
-            <p className="text-sm text-destructive">{state.error}</p>
+            <p className="text-sm text-destructive">
+              {tErr(state.errorCode, state.errorParams ?? {})}
+            </p>
           )}
 
           <DialogFooter>

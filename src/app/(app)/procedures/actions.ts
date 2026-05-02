@@ -2,9 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { getActionContext, mapKnownErrorToResult } from "@/lib/server-actions";
+import type { ActionErrorResult } from "@/lib/server-actions";
 import { createProcedure, deleteProcedure, updateProcedure } from "@/lib/procedures";
 
-export type ActionResult = { ok: true } | { ok: false; error: string };
+export type ActionResult = { ok: true } | ActionErrorResult;
 
 export async function createProcedureAction(
   _prev: ActionResult | null,

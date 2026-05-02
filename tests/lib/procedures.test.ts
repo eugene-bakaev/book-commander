@@ -163,9 +163,8 @@ describe("deleteProcedure", () => {
       },
     });
 
-    await expect(deleteProcedure(ctx, p.id)).rejects.toBeInstanceOf(ValidationError);
-    await expect(deleteProcedure(ctx, p.id)).rejects.toThrow(
-      /has bookings; cancel or delete them first/i,
-    );
+    const err = await deleteProcedure(ctx, p.id).catch((e) => e);
+    expect(err).toBeInstanceOf(ValidationError);
+    expect((err as ValidationError).code).toBe("procedureHasBookings");
   });
 });

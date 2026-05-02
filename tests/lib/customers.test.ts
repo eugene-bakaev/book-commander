@@ -218,10 +218,9 @@ describe("deleteCustomer", () => {
     });
     await makeBooking(ctx, c.id, proc.id, new Date("2026-04-27T10:00:00Z"));
 
-    await expect(deleteCustomer(ctx, c.id)).rejects.toBeInstanceOf(ValidationError);
-    await expect(deleteCustomer(ctx, c.id)).rejects.toThrow(
-      /has bookings; cancel or delete them first/i,
-    );
+    const err = await deleteCustomer(ctx, c.id).catch((e) => e);
+    expect(err).toBeInstanceOf(ValidationError);
+    expect((err as ValidationError).code).toBe("customerHasBookings");
   });
 });
 

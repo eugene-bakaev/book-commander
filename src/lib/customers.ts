@@ -1,24 +1,25 @@
 import { Prisma } from "@prisma/client";
 import type { GraphQLContext } from "@/graphql/context";
 import { NotFoundError, ValidationError } from "@/lib/errors";
+import type { ErrorCode } from "@/lib/errors-codes";
 
 function validateName(name: string): string {
   const trimmed = name.trim();
-  if (!trimmed) throw new ValidationError("Name is required");
-  if (trimmed.length > 200) throw new ValidationError("Name is too long");
+  if (!trimmed) throw new ValidationError("nameRequired");
+  if (trimmed.length > 200) throw new ValidationError("nameTooLong", { max: 200 });
   return trimmed;
 }
 
 function normalizeOptional(
   value: string | null | undefined,
-  field: string,
+  code: ErrorCode,
   maxLength: number,
 ): string | null | undefined {
   if (value === undefined) return undefined;
   if (value === null) return null;
   const trimmed = value.trim();
   if (trimmed.length > maxLength) {
-    throw new ValidationError(`${field} is too long`);
+    throw new ValidationError(code, { max: maxLength });
   }
   return trimmed === "" ? null : trimmed;
 }
@@ -47,8 +48,8 @@ export async function createCustomer(
   args: { name: string; phone?: string | null; notes?: string | null },
 ) {
   const name = validateName(args.name);
-  const phone = normalizeOptional(args.phone, "Phone", 50);
-  const notes = normalizeOptional(args.notes, "Notes", 2000);
+  const phone = normalizeOptional(args.phone, "phoneTooLong", 50);
+  const notes = normalizeOptional(args.notes, "notesTooLong", 2000);
   return ctx.prisma.customer.create({
     data: {
       workspaceId: ctx.workspaceId,
@@ -67,13 +68,13 @@ export async function updateCustomer(
   const existing = await ctx.prisma.customer.findFirst({
     where: { id, workspaceId: ctx.workspaceId },
   });
-  if (!existing) throw new NotFoundError("Customer not found");
+  if (!existing) throw new NotFoundError("customerNotFound");
 
   const data: { name?: string; phone?: string | null; notes?: string | null } = {};
   if (args.name !== undefined) data.name = validateName(args.name);
-  const phone = normalizeOptional(args.phone, "Phone", 50);
+  const phone = normalizeOptional(args.phone, "phoneTooLong", 50);
   if (phone !== undefined) data.phone = phone;
-  const notes = normalizeOptional(args.notes, "Notes", 2000);
+  const notes = normalizeOptional(args.notes, "notesTooLong", 2000);
   if (notes !== undefined) data.notes = notes;
 
   return ctx.prisma.customer.update({ where: { id }, data });
@@ -84,14 +85,14 @@ export async function deleteCustomer(ctx: GraphQLContext, id: string): Promise<t
     where: { id, workspaceId: ctx.workspaceId },
     select: { id: true },
   });
-  if (!existing) throw new NotFoundError("Customer not found");
+  if (!existing) throw new NotFoundError("customerNotFound");
 
   try {
     await ctx.prisma.customer.delete({ where: { id } });
     return true;
   } catch (err) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2003") {
-      throw new ValidationError("Customer has bookings; cancel or delete them first");
+      throw new ValidationError("customerHasBookings");
     }
     throw err;
   }

@@ -40,6 +40,7 @@ export function CustomerDialog({
 }: Props) {
   const t = useTranslations("customers");
   const tCommon = useTranslations("common");
+  const tErr = useTranslations("errors");
   const isEdit = customer !== null;
   const action = isEdit ? updateAction : createAction;
   const [state, formAction, isPending] = useActionState(action, null);
@@ -101,7 +102,9 @@ export function CustomerDialog({
             />
           </div>
           {state && !state.ok && (
-            <p className="text-sm text-destructive">{state.error}</p>
+            <p className="text-sm text-destructive">
+              {tErr(state.errorCode, state.errorParams ?? {})}
+            </p>
           )}
           <DialogFooter>
             <DialogClose render={<Button variant="outline" />}>{tCommon("cancel")}</DialogClose>

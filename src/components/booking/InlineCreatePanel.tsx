@@ -46,7 +46,7 @@ export function InlineCreatePanel({
       fd.set("name", name);
       const result = await action(null, fd);
       if (!result.ok) {
-        setError(result.error);
+        setError(t(result.errorCode, result.errorParams ?? {}));
         return;
       }
       setName("");
