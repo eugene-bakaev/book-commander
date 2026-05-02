@@ -7,6 +7,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { BottomTabBar } from "./BottomTabBar";
+import { LocaleSwitcher } from "./LocaleSwitcher";
 import { SideNav } from "./SideNav";
 import { signOut } from "@/lib/auth";
 import { getTranslations } from "next-intl/server";
@@ -38,6 +39,7 @@ export async function AppShell({ workspaceName, userName, userImage, children }:
             </Avatar>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
+            <LocaleSwitcher />
             <DropdownMenuSeparator />
             <form action={signOutAction}>
               <button
