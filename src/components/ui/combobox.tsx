@@ -39,9 +39,10 @@ export function Combobox({
   const [inputValue, setInputValue] = React.useState("");
 
   const filteredOptions = React.useMemo(() => {
-    if (!inputValue) return options;
+    const query = inputValue.trim().toLowerCase();
+    if (!query) return options;
     return options.filter((option) =>
-      option.label.toLowerCase().includes(inputValue.toLowerCase())
+      option.label.toLowerCase().includes(query)
     );
   }, [options, inputValue]);
 
@@ -113,7 +114,10 @@ export function Combobox({
             className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 pr-8 text-sm shadow-xs transition-colors placeholder:text-muted-foreground focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
             onChange={(e) => setInputValue(e.target.value)}
           />
-          <ComboboxPrimitive.Trigger className="absolute right-0 top-0 flex h-full w-9 items-center justify-center text-muted-foreground hover:text-foreground">
+          <ComboboxPrimitive.Trigger
+            aria-label="Toggle options"
+            className="absolute right-0 top-0 flex h-full w-9 items-center justify-center text-muted-foreground hover:text-foreground"
+          >
             <ChevronsUpDownIcon className="size-4" />
           </ComboboxPrimitive.Trigger>
         </ComboboxPrimitive.InputGroup>
@@ -125,7 +129,7 @@ export function Combobox({
             align="start"
             className="isolate z-50 w-(--anchor-width) min-w-[200px]"
           >
-            <ComboboxPrimitive.Popup className="z-50 max-h-[300px] w-full overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-md outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95">
+            <ComboboxPrimitive.Popup className="z-50 max-h-[300px] w-full overflow-y-auto rounded-lg bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95">
               <ComboboxPrimitive.List>
                 {filteredOptions.length === 0 ? (
                   <div className="py-2 px-3 text-sm text-muted-foreground select-none">
