@@ -18,6 +18,7 @@ interface ComboboxProps {
   className?: string;
   "aria-label"?: string;
   "data-testid"?: string;
+  name?: string;
 }
 
 export function Combobox({
@@ -28,6 +29,7 @@ export function Combobox({
   className,
   "aria-label": ariaLabel,
   "data-testid": dataTestId,
+  name,
 }: ComboboxProps) {
   const [open, setOpen] = React.useState(false);
   const [inputValue, setInputValue] = React.useState("");
@@ -55,6 +57,7 @@ export function Combobox({
         onChange={(e) => onChange(e.target.value)}
         data-testid={dataTestId}
         aria-label={ariaLabel}
+        name={name}
         className={cn(
           "flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-colors focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
           className
@@ -92,6 +95,7 @@ export function Combobox({
       itemToStringLabel={itemToStringLabel}
       autoHighlight
     >
+      {name && <input type="hidden" name={name} value={value} />}
       <div className={cn("relative w-full", className)}>
         <ComboboxPrimitive.InputGroup className="relative flex w-full items-center">
           <ComboboxPrimitive.Input
