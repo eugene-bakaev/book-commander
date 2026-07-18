@@ -161,3 +161,39 @@ test("calendar keeps the closing hour tick inside the desktop timeline frame", a
   expect(Math.abs(labelGaps[2]! - labelGaps[1]!)).toBeLessThanOrEqual(1);
   expect(Math.abs(labelGaps[2]! - labelGaps[0]!)).toBeLessThanOrEqual(1);
 });
+
+test("master can search and select procedures when there are more than 5 options", async ({
+  page,
+  signInAs,
+}) => {
+  const email = `combobox-${Date.now()}@example.com`;
+  const { workspaceId } = await signInAs(email, "Combobox Test");
+
+  // Create 6 procedures to trigger the combobox search input
+  for (let i = 1; i <= 6; i++) {
+    await prisma.procedure.create({
+      data: { workspaceId, name: `Procedure Extra ${i}` },
+    });
+  }
+
+  await page.goto("/calendar");
+  await page.getByTestId("booking-add").click();
+
+  const procedureInput = page.getByTestId("booking-procedure-select");
+  await procedureInput.click();
+
+  // Verify the list has items
+  await expect(page.getByRole("option", { name: "Procedure Extra 1" })).toBeVisible();
+
+  // Type a query to filter
+  await procedureInput.fill("Extra 5");
+  await expect(page.getByRole("option", { name: "Procedure Extra 1" })).not.toBeVisible();
+  const option5 = page.getByRole("option", { name: "Procedure Extra 5" });
+  await expect(option5).toBeVisible();
+
+  // Click the filtered option
+  await option5.click();
+
+  // Input should now show chosen option label
+  await expect(procedureInput).toHaveValue("Procedure Extra 5");
+});
