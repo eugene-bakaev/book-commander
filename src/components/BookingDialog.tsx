@@ -24,6 +24,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { DeleteBookingButton } from "@/components/DeleteBookingButton";
 import { ConflictBanner } from "@/components/booking/ConflictBanner";
 import { InlineCreatePanel } from "@/components/booking/InlineCreatePanel";
+import { Combobox } from "@/components/ui/combobox";
 import type {
   ActionResult,
   deleteBookingAction,
@@ -118,6 +119,9 @@ export function BookingDialog({
   const [procedureRows, setProcedureRows] = useState<ProcedureRow[]>(() =>
     initialProcedureRows(booking),
   );
+  const [selectedCustomerId, setSelectedCustomerId] = useState(
+    booking?.customer.id ?? prefillCustomerId ?? "",
+  );
 
   const startsAtValue = useMemo(() => {
     if (booking) return toDatetimeLocalValue(booking.startsAt);
@@ -149,11 +153,12 @@ export function BookingDialog({
         setShowNewProcedure(false);
         setConfirmedConflictsTimestamp(0);
         setProcedureRows(initialProcedureRows(booking));
+        setSelectedCustomerId(booking?.customer.id ?? prefillCustomerId ?? "");
         formRef.current?.reset();
       }
       onOpenChange(next);
     },
-    [booking, onOpenChange],
+    [booking, prefillCustomerId, onOpenChange],
   );
 
   function addProcedureRow() {
@@ -195,24 +200,21 @@ export function BookingDialog({
           <div className="space-y-1.5">
             <Label htmlFor="bk-customer">{t("customer")}</Label>
             {!showNewCustomer ? (
-              <div className="flex gap-2">
-                <select
-                  id="bk-customer"
-                  name="customerId"
-                  required
-                  defaultValue={booking?.customer.id ?? prefillCustomerId ?? ""}
-                  data-testid="booking-customer-select"
-                  className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs"
-                >
-                  <option value="" disabled>
-                    {t("chooseCustomer")}
-                  </option>
-                  {customers.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
+              <div className="flex gap-2 w-full min-w-0">
+                <div className="flex-1 min-w-0">
+                  <Combobox
+                    options={customers.map((c) => ({
+                      value: c.id,
+                      label: c.name,
+                    }))}
+                    value={selectedCustomerId}
+                    onChange={setSelectedCustomerId}
+                    placeholder={t("chooseCustomer")}
+                    data-testid="booking-customer-select"
+                    aria-label={t("customer")}
+                    name="customerId"
+                  />
+                </div>
                 <Button
                   type="button"
                   variant="outline"
@@ -247,28 +249,24 @@ export function BookingDialog({
               <div className="space-y-2">
                 {procedureRows.map((row, index) => (
                   <div key={row.key} className="flex gap-2">
-                    <select
-                      name="procedureIds"
-                      required
-                      value={row.procedureId}
-                      onChange={(e) => updateProcedureRow(row.key, e.target.value)}
-                      data-testid={
-                        index === 0
-                          ? "booking-procedure-select"
-                          : "booking-procedure-select-extra"
-                      }
-                      aria-label={t("procedureN", { n: index + 1 })}
-                      className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs"
-                    >
-                      <option value="" disabled>
-                        {t("chooseProcedure")}
-                      </option>
-                      {procedures.map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {p.name}
-                        </option>
-                      ))}
-                    </select>
+                    <div className="flex-1 min-w-0">
+                      <Combobox
+                        options={procedures.map((p) => ({
+                          value: p.id,
+                          label: p.name,
+                        }))}
+                        value={row.procedureId}
+                        onChange={(val) => updateProcedureRow(row.key, val)}
+                        placeholder={t("chooseProcedure")}
+                        data-testid={
+                          index === 0
+                            ? "booking-procedure-select"
+                            : "booking-procedure-select-extra"
+                        }
+                        aria-label={t("procedureN", { n: index + 1 })}
+                        name="procedureIds"
+                      />
+                    </div>
                     <Button
                       type="button"
                       variant="outline"
