@@ -203,6 +203,8 @@ export function BookingDialog({
               <div className="flex gap-2 w-full min-w-0">
                 <div className="flex-1 min-w-0">
                   <Combobox
+                    id="bk-customer"
+                    required
                     options={customers.map((c) => ({
                       value: c.id,
                       label: c.name,
@@ -251,6 +253,7 @@ export function BookingDialog({
                   <div key={row.key} className="flex gap-2">
                     <div className="flex-1 min-w-0">
                       <Combobox
+                        required
                         options={procedures.map((p) => ({
                           value: p.id,
                           label: p.name,

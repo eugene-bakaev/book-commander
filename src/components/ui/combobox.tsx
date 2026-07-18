@@ -19,6 +19,8 @@ interface ComboboxProps {
   "aria-label"?: string;
   "data-testid"?: string;
   name?: string;
+  id?: string;
+  required?: boolean;
 }
 
 export function Combobox({
@@ -30,6 +32,8 @@ export function Combobox({
   "aria-label": ariaLabel,
   "data-testid": dataTestId,
   name,
+  id,
+  required,
 }: ComboboxProps) {
   const [open, setOpen] = React.useState(false);
   const [inputValue, setInputValue] = React.useState("");
@@ -53,6 +57,8 @@ export function Combobox({
   if (options.length <= 5) {
     return (
       <select
+        id={id}
+        required={required}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         data-testid={dataTestId}
@@ -95,10 +101,12 @@ export function Combobox({
       itemToStringLabel={itemToStringLabel}
       autoHighlight
     >
-      {name && <input type="hidden" name={name} value={value} />}
+      {name && <input type="hidden" name={name} value={value} required={required} />}
       <div className={cn("relative w-full", className)}>
         <ComboboxPrimitive.InputGroup className="relative flex w-full items-center">
           <ComboboxPrimitive.Input
+            id={id}
+            required={required}
             placeholder={placeholder}
             aria-label={ariaLabel}
             data-testid={dataTestId}
