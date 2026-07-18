@@ -247,8 +247,7 @@ These are baked into the current code but easy to regress:
 - **Commit per task**, small messages, conventional-commit style:
   `feat: …`, `fix: …`, `test: …`, `chore: …`, `docs: …`, `ci: …`,
   `refactor: …`. Read recent `git log` to match the cadence.
-- **Trunk-based:** `main` is the only long-lived branch. PRs merge into
-  it; Vercel auto-deploys on push.
+- **Branch-based development:** `main` is the only long-lived branch. All changes must be done on dedicated feature branches (e.g., `feat/<name>` or `fix/<name>`). Committing or pushing directly to `main` is strictly prohibited. Always create a Pull Request to merge feature branches into `main`.
 - **Comments only when the *why* is non-obvious.** This codebase favors
   named identifiers over commentary; the existing comments are a good bar.
 
