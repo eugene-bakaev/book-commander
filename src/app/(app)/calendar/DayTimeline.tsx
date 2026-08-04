@@ -15,6 +15,7 @@ const TIMELINE_LABEL_GUTTER_PX = 18;
 type Props = {
   bookings: BookingRow[];
   dateStr: string | null;
+  tz: string;
   onEditBooking: (booking: BookingRow) => void;
   onCreateAtSlot: (startsAtIso: string) => void;
 };
@@ -29,25 +30,26 @@ type LaidOutBooking = {
   laneCount: number;
 };
 
-function minutesSinceMidnightLocal(iso: string): number {
-  const d = new Date(iso);
-  return d.getHours() * 60 + d.getMinutes();
-}
+function minutesSinceMidnight(iso: string, tz: string): number {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: tz,
+    hour: "numeric",
+    minute: "numeric",
+    hour12: false,
+  }).formatToParts(new Date(iso));
 
-function startOfDateInLocal(dateStr: string): Date {
-  const [y, m, d] = dateStr.split("-").map(Number);
-  return new Date(y!, m! - 1, d!, 0, 0, 0, 0);
+  const hourStr = parts.find((p) => p.type === "hour")?.value || "0";
+  const minuteStr = parts.find((p) => p.type === "minute")?.value || "0";
+  const hour = parseInt(hourStr, 10);
+  const minute = parseInt(minuteStr, 10);
+  return (hour === 24 ? 0 : hour) * 60 + minute;
 }
 
 /**
  * Pack overlapping bookings into lanes. For each cluster of bookings whose
  * visual rectangles intersect, assign a lane (column) so they render side-by-side.
  */
-function layout(bookings: BookingRow[], dateStr: string): LaidOutBooking[] {
-  const dayStart = startOfDateInLocal(dateStr);
-  const dayEnd = new Date(dayStart);
-  dayEnd.setDate(dayEnd.getDate() + 1);
-
+function layout(bookings: BookingRow[], tz: string): LaidOutBooking[] {
   const TIMELINE_START_MIN = TIMELINE_START_HOUR * 60;
   const TIMELINE_END_MIN = TIMELINE_END_HOUR * 60;
 
@@ -64,14 +66,9 @@ function layout(bookings: BookingRow[], dateStr: string): LaidOutBooking[] {
   const items: Item[] = [];
   for (const booking of bookings) {
     if (booking.status === "CANCELLED" || booking.status === "NO_SHOW") continue;
-    const start = new Date(booking.startsAt);
-    if (start >= dayEnd || start < dayStart) {
-      const same = start.getFullYear() === dayStart.getFullYear() &&
-        start.getMonth() === dayStart.getMonth() &&
-        start.getDate() === dayStart.getDate();
-      if (!same) continue;
-    }
-    const rawStartMin = minutesSinceMidnightLocal(booking.startsAt);
+    
+    // bookings are already filtered by the DB for the correct day in `tz`
+    const rawStartMin = minutesSinceMidnight(booking.startsAt, tz);
     const rawEndMin = rawStartMin + booking.durationMinutes;
 
     if (rawEndMin <= TIMELINE_START_MIN || rawStartMin >= TIMELINE_END_MIN) continue;
@@ -174,14 +171,18 @@ function procedureLabel(booking: BookingRow): string {
   return booking.procedures.map((p) => p.name).join(" + ");
 }
 
-export function DayTimeline({ bookings, dateStr, onEditBooking, onCreateAtSlot }: Props) {
+function bookingTotal(booking: BookingRow): number {
+  return booking.procedures.reduce((acc, p) => acc + (p.price ?? 0), 0);
+}
+
+export function DayTimeline({ bookings, dateStr, tz, onEditBooking, onCreateAtSlot }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const fmt = useFormatter();
   const t = useTranslations("calendar");
 
   const layouts = useMemo(
-    () => (dateStr ? layout(bookings, dateStr) : []),
-    [bookings, dateStr],
+    () => (dateStr ? layout(bookings, tz) : []),
+    [bookings, dateStr, tz],
   );
 
   if (!dateStr) {
@@ -286,42 +287,48 @@ export function DayTimeline({ bookings, dateStr, onEditBooking, onCreateAtSlot }
               </div>
             );
           })}
-          {layouts.map(({ booking, topMin, durationMin, clipTop, clipBottom, laneIndex, laneCount }) => {
-            const widthPct = 100 / laneCount;
-            const leftPct = laneIndex * widthPct;
-            return (
-              <button
-                key={booking.id}
-                type="button"
-                data-testid="booking-block"
-                data-booking-id={booking.id}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onEditBooking(booking);
-                }}
-                className={`absolute overflow-hidden rounded px-2 py-1 text-left text-xs leading-tight ${statusColors(booking.status)}`}
-                style={{
-                  top: `calc(var(--timeline-label-gutter) + ${topMin} * var(--timeline-px-per-minute))`,
-                  height: `max(calc(${durationMin} * var(--timeline-px-per-minute)), 18px)`,
-                  left: `calc(3rem + ${leftPct}% * 0.92)`,
-                  width: `calc(${widthPct}% * 0.92 - 0.5rem)`,
-                }}
-              >
-                <div className="font-medium">
-                  {clipTop && "↑ "}
-                  {fmt.dateTime(new Date(booking.startsAt), {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
-                </div>
-                <div className="truncate">{booking.customer.name}</div>
-                <div className="truncate text-[11px] opacity-80">
-                  {procedureLabel(booking)}
-                  {clipBottom && " ↓"}
-                </div>
-              </button>
-            );
-          })}
+            <div className="absolute inset-y-0 right-0 left-12 md:left-14">
+              {layouts.map(({ booking, topMin, durationMin, clipTop, clipBottom, laneIndex, laneCount }) => {
+                const widthPct = 100 / laneCount;
+                const leftPct = laneIndex * widthPct;
+                const total = bookingTotal(booking);
+                return (
+                  <button
+                    key={booking.id}
+                    type="button"
+                    data-testid="booking-block"
+                    data-booking-id={booking.id}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onEditBooking(booking);
+                    }}
+                    className={`absolute overflow-hidden rounded px-2 py-1 text-left text-xs leading-tight ${statusColors(booking.status)} flex flex-col`}
+                    style={{
+                      top: `calc(var(--timeline-label-gutter) + ${topMin} * var(--timeline-px-per-minute))`,
+                      height: `max(calc(${durationMin} * var(--timeline-px-per-minute)), 18px)`,
+                      left: `${leftPct}%`,
+                      width: `calc(${widthPct}% - 0.25rem)`,
+                    }}
+                  >
+                    <div className="font-medium flex justify-between gap-2 w-full shrink-0">
+                      <span className="truncate">
+                        {clipTop && "↑ "}
+                        {fmt.dateTime(new Date(booking.startsAt), {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </span>
+                      {total > 0 && <span className="shrink-0">{total} ₴</span>}
+                    </div>
+                    <div className="truncate w-full shrink-0">{booking.customer.name}</div>
+                    <div className="truncate text-[11px] opacity-80 w-full min-h-0">
+                      {procedureLabel(booking)}
+                      {clipBottom && " ↓"}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
         </div>
       </div>
     </div>

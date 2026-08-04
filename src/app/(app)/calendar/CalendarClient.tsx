@@ -23,7 +23,7 @@ export type BookingRow = {
   status: Status;
   notes: string | null;
   customer: { id: string; name: string };
-  procedures: { id: string; name: string }[];
+  procedures: { id: string; name: string; price: number | null }[];
 };
 
 type Props = {
@@ -188,6 +188,7 @@ export function CalendarClient({
         <DayTimeline
           bookings={bookings}
           dateStr={date}
+          tz={tz}
           onEditBooking={openEdit}
           onCreateAtSlot={(startsAtIso) => openAdd(startsAtIso)}
         />
