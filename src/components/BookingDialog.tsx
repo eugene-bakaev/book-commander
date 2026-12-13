@@ -24,6 +24,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { DeleteBookingButton } from "@/components/DeleteBookingButton";
 import { ConflictBanner } from "@/components/booking/ConflictBanner";
 import { InlineCreatePanel } from "@/components/booking/InlineCreatePanel";
+import { SearchableSelect } from "@/components/SearchableSelect";
 import type {
   ActionResult,
   deleteBookingAction,
@@ -118,6 +119,8 @@ export function BookingDialog({
   const [procedureRows, setProcedureRows] = useState<ProcedureRow[]>(() =>
     initialProcedureRows(booking),
   );
+  const initialCustomerId = booking?.customer.id ?? prefillCustomerId ?? "";
+  const [customerId, setCustomerId] = useState(initialCustomerId);
 
   const startsAtValue = useMemo(() => {
     if (booking) return toDatetimeLocalValue(booking.startsAt);
@@ -149,11 +152,12 @@ export function BookingDialog({
         setShowNewProcedure(false);
         setConfirmedConflictsTimestamp(0);
         setProcedureRows(initialProcedureRows(booking));
+        setCustomerId(initialCustomerId);
         formRef.current?.reset();
       }
       onOpenChange(next);
     },
-    [booking, onOpenChange],
+    [booking, initialCustomerId, onOpenChange],
   );
 
   function addProcedureRow() {
@@ -196,23 +200,16 @@ export function BookingDialog({
             <Label htmlFor="bk-customer">{t("customer")}</Label>
             {!showNewCustomer ? (
               <div className="flex gap-2">
-                <select
+                <SearchableSelect
                   id="bk-customer"
                   name="customerId"
-                  required
-                  defaultValue={booking?.customer.id ?? prefillCustomerId ?? ""}
+                  options={customers}
+                  value={customerId}
+                  onValueChange={setCustomerId}
+                  placeholder={t("chooseCustomer")}
+                  emptyText={t("noMatches")}
                   data-testid="booking-customer-select"
-                  className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs"
-                >
-                  <option value="" disabled>
-                    {t("chooseCustomer")}
-                  </option>
-                  {customers.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
+                />
                 <Button
                   type="button"
                   variant="outline"
@@ -247,28 +244,20 @@ export function BookingDialog({
               <div className="space-y-2">
                 {procedureRows.map((row, index) => (
                   <div key={row.key} className="flex gap-2">
-                    <select
+                    <SearchableSelect
                       name="procedureIds"
-                      required
+                      options={procedures}
                       value={row.procedureId}
-                      onChange={(e) => updateProcedureRow(row.key, e.target.value)}
+                      onValueChange={(id) => updateProcedureRow(row.key, id)}
+                      placeholder={t("chooseProcedure")}
+                      emptyText={t("noMatches")}
                       data-testid={
                         index === 0
                           ? "booking-procedure-select"
                           : "booking-procedure-select-extra"
                       }
                       aria-label={t("procedureN", { n: index + 1 })}
-                      className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs"
-                    >
-                      <option value="" disabled>
-                        {t("chooseProcedure")}
-                      </option>
-                      {procedures.map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {p.name}
-                        </option>
-                      ))}
-                    </select>
+                    />
                     <Button
                       type="button"
                       variant="outline"

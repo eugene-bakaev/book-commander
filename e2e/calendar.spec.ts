@@ -1,7 +1,15 @@
+import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
+
+async function pick(page: Page, input: Locator, label: string) {
+  await input.click();
+  await input.fill(label.slice(0, 3));
+  await page.getByRole("option", { name: label, exact: true }).click();
+  await expect(input).toHaveValue(label);
+}
 
 test("master can manage a booking through its full lifecycle", async ({
   page,
@@ -27,10 +35,20 @@ test("master can manage a booking through its full lifecycle", async ({
 
   // 1. Add booking via top-right button — pick existing customer/procedure
   await page.getByTestId("booking-add").click();
-  await page.getByTestId("booking-customer-select").selectOption({ label: "Anna Existing" });
-  await page.getByTestId("booking-procedure-select").selectOption({ label: "Manicure" });
+  await pick(page, page.getByTestId("booking-customer-select"), "Anna Existing");
+  await pick(page, page.getByTestId("booking-procedure-select"), "Manicure");
   await page.getByTestId("booking-procedure-add-row").click();
-  await page.getByTestId("booking-procedure-select-extra").selectOption({ label: "Polish" });
+  // Typing filters the list: "Pol" keeps Polish and hides Manicure.
+  const extra = page.getByTestId("booking-procedure-select-extra");
+  await extra.click();
+  await extra.fill("Pol");
+  await expect(page.getByRole("option", { name: "Polish" })).toBeVisible();
+  await expect(page.getByRole("option", { name: "Manicure" })).toHaveCount(0);
+  await extra.fill("zzz");
+  await expect(page.getByText("No matches")).toBeVisible();
+  await extra.fill("Pol");
+  await page.getByRole("option", { name: "Polish" }).click();
+  await expect(extra).toHaveValue("Polish");
   const today = new Date();
   const ymd = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
   await page.getByTestId("booking-startsat").fill(`${ymd}T10:00`);
@@ -63,8 +81,8 @@ test("master can manage a booking through its full lifecycle", async ({
   await page.getByTestId("booking-new-customer-name").fill("Walk-in");
   await page.getByTestId("booking-new-customer-save").click();
   // Dropdown re-renders with new customer; select it
-  await page.getByTestId("booking-customer-select").selectOption({ label: "Walk-in" });
-  await page.getByTestId("booking-procedure-select").selectOption({ label: "Manicure" });
+  await pick(page, page.getByTestId("booking-customer-select"), "Walk-in");
+  await pick(page, page.getByTestId("booking-procedure-select"), "Manicure");
   await page.getByTestId("booking-save").click();
 
   await expect(
@@ -77,9 +95,10 @@ test("master can manage a booking through its full lifecycle", async ({
     .filter({ hasText: "Anna Existing" })
     .first()
     .click();
+  await expect(page.getByTestId("booking-customer-select")).toHaveValue("Anna Existing");
   await page.getByTestId("booking-status").selectOption("CANCELLED");
   await page.getByTestId("booking-procedure-add-row").click();
-  await page.getByTestId("booking-procedure-select-extra").last().selectOption({ label: "Manicure" });
+  await pick(page, page.getByTestId("booking-procedure-select-extra").last(), "Manicure");
   await page.getByTestId("booking-save").click();
 
   // Cancelled bookings show in the banner above the timeline
@@ -108,8 +127,8 @@ test("master can manage a booking through its full lifecycle", async ({
 
   // 6. Conflict path: add a booking overlapping the ~12:00 Walk-in
   await page.getByTestId("booking-add").click();
-  await page.getByTestId("booking-customer-select").selectOption({ label: "Walk-in" });
-  await page.getByTestId("booking-procedure-select").selectOption({ label: "Manicure" });
+  await pick(page, page.getByTestId("booking-customer-select"), "Walk-in");
+  await pick(page, page.getByTestId("booking-procedure-select"), "Manicure");
   await page.getByTestId("booking-startsat").fill(`${ymd}T12:30`);
   await page.getByTestId("booking-duration").fill("60");
   await page.getByTestId("booking-save").click();
