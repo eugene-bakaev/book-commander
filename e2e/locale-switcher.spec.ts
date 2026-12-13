@@ -1,4 +1,17 @@
+import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
+
+// A click that lands before hydration is dropped, so retry until the menu opens.
+async function openAccountMenu(page: Page) {
+  const dropdown = page.locator('[data-slot="dropdown-menu-content"]');
+  await expect(async () => {
+    if (!(await dropdown.isVisible())) {
+      await page.getByTestId("account-menu-trigger").click();
+    }
+    await expect(dropdown).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
+  return dropdown;
+}
 
 test.describe("locale switcher", () => {
   test.beforeEach(async ({ page, context, signInAs }) => {
@@ -12,11 +25,9 @@ test.describe("locale switcher", () => {
     // Default locale is EN
     await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
 
-    // Open account menu
-    await page.getByTestId("account-menu-trigger").click();
-
-    // Click UK
-    await page.getByRole("button", { name: "UK" }).click();
+    // Open account menu and click UK
+    const menu = await openAccountMenu(page);
+    await menu.getByRole("button", { name: "UK" }).click();
 
     // Wait for re-render — heading should be in Ukrainian
     await expect(page.getByRole("heading", { name: "Панель" })).toBeVisible();
@@ -26,9 +37,7 @@ test.describe("locale switcher", () => {
     await expect(page.getByRole("heading", { name: "Панель" })).toBeVisible();
 
     // Switch back to EN
-    await page.getByTestId("account-menu-trigger").click();
-    const dropdown = page.locator('[data-slot="dropdown-menu-content"]');
-    await dropdown.waitFor({ state: "visible" });
+    const dropdown = await openAccountMenu(page);
     await dropdown.getByRole("button", { name: "EN" }).click();
     await page.waitForLoadState("networkidle");
     await page.reload();
